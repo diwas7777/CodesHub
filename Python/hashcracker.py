@@ -1,9 +1,12 @@
+# For education and authorised testing only; only run against systems you
+# own or have written permission to test.
+
 import hashlib
 import argparse
 
 parser = argparse.ArgumentParser(description="MD5 Cracker")
 parser.add_argument("-md5", dest="hash", help="md5 hash", required = True)
-parser.add_argument("-w", fest="wordlist", help="wordlist",required=True)
+parser.add_argument("-w", dest="wordlist", help="wordlist",required=True)
 parsed_args = parser.parse_args()
 
 def main():

@@ -1,3 +1,6 @@
+# For education and authorised testing only; only run against systems you
+# own or have written permission to test.
+
 from scapy.all import *
 
 def floodz(source,target):
@@ -8,5 +11,6 @@ def floodz(source,target):
         send(pkt)
 
 source = "127.0.0.1"
-target = "192.168.199.142"
-floodz(source,target)
+# Send only to a host you own or are authorised to test. Default: loopback.
+TARGET = "127.0.0.1"
+floodz(source, TARGET)
