@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:33:21",
+  "last_updated": "2026-12-30 15:35:29",
   "languages": [
     {
       "name": "C",
@@ -1569,6 +1569,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "flash_app.py",
+          "size": 1547,
+          "lines": 54,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "formatting.py",
           "size": 352,
           "lines": 15,
@@ -1935,6 +1941,7 @@
         "email_sender.py",
         "exchangeValuesPython",
         "fibonacciSequence.py",
+        "flash_app.py",
         "formatting.py",
         "hashcracker.py",
         "heap_sort.py",
@@ -1982,8 +1989,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 135916,
-      "total_lines": 4531
+      "total_size": 137463,
+      "total_lines": 4585
     },
     {
       "name": "Rust",
@@ -2098,6 +2105,16 @@
   ],
   "commits": [
     {
+      "author": "Khizer Ahmed",
+      "message": "add flash card app (#368)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Muhammad Khuzaima",
       "message": "\ud83c\udf31 Growth Mindset Goal Tracker (#360)",
       "date": "2026-12-30"
@@ -2111,21 +2128,11 @@
       "author": "Vaibhav Ramachandra Kottari",
       "message": "Adding agentic ai module (#361)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Asmita Roy",
-      "message": "To-do List App (#365)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 280,
-    "total_lines": 14637
+    "total_files": 281,
+    "total_lines": 14691
   }
 }
