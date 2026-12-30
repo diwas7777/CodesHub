@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:50:04",
+  "last_updated": "2026-12-30 14:52:27",
   "languages": [
     {
       "name": "C",
@@ -863,9 +863,9 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "Si.java",
-          "size": 558,
-          "lines": 26,
+          "name": "Main.java",
+          "size": 1024,
+          "lines": 33,
           "last_modified": "2026-12-30"
         },
         {
@@ -875,9 +875,27 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "GuessNumber.java",
+          "size": 934,
+          "lines": 44,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "Main.java",
-          "size": 1024,
-          "lines": 33,
+          "size": 634,
+          "lines": 35,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "MagicalBinaryString.java",
+          "size": 1586,
+          "lines": 53,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "PairMakesSum.java",
+          "size": 1741,
+          "lines": 72,
           "last_modified": "2026-12-30"
         },
         {
@@ -929,27 +947,9 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "MagicalBinaryString.java",
-          "size": 1586,
-          "lines": 53,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "PairMakesSum.java",
-          "size": 1741,
-          "lines": 72,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "GuessNumber.java",
-          "size": 934,
-          "lines": 44,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "Main.java",
-          "size": 634,
-          "lines": 35,
+          "name": "Si.java",
+          "size": 558,
+          "lines": 26,
           "last_modified": "2026-12-30"
         }
       ],
@@ -1070,42 +1070,6 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "index.html",
-          "size": 541,
-          "lines": 20,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "script.js",
-          "size": 3426,
-          "lines": 133,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.html",
-          "size": 533,
-          "lines": 18,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.js",
-          "size": 4144,
-          "lines": 149,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.js",
-          "size": 947,
-          "lines": 44,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.test.js",
-          "size": 351,
-          "lines": 12,
-          "last_modified": "2026-12-30"
-        },
-        {
           "name": "app.js",
           "size": 504,
           "lines": 20,
@@ -1115,6 +1079,30 @@
           "name": "index.html",
           "size": 566,
           "lines": 25,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.html",
+          "size": 1685,
+          "lines": 58,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "scripts.js",
+          "size": 2468,
+          "lines": 103,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "storage.html",
+          "size": 1557,
+          "lines": 45,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "storage.js",
+          "size": 1333,
+          "lines": 53,
           "last_modified": "2026-12-30"
         },
         {
@@ -1142,27 +1130,39 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "index.js",
+          "size": 947,
+          "lines": 44,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.test.js",
+          "size": 351,
+          "lines": 12,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "index.html",
-          "size": 1685,
-          "lines": 58,
+          "size": 541,
+          "lines": 20,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "scripts.js",
-          "size": 2468,
-          "lines": 103,
+          "name": "script.js",
+          "size": 3426,
+          "lines": 133,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "storage.html",
-          "size": 1557,
-          "lines": 45,
+          "name": "index.html",
+          "size": 533,
+          "lines": 18,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "storage.js",
-          "size": 1333,
-          "lines": 53,
+          "name": "index.js",
+          "size": 4144,
+          "lines": 149,
           "last_modified": "2026-12-30"
         }
       ],
@@ -1555,6 +1555,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "longest_common_prefix.py",
+          "size": 1027,
+          "lines": 18,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "macspoofer.py",
           "size": 596,
           "lines": 21,
@@ -1582,6 +1588,12 @@
           "name": "merge_sort.py",
           "size": 1477,
           "lines": 53,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "minimum_absolute_value.py",
+          "size": 1485,
+          "lines": 28,
           "last_modified": "2026-12-30"
         },
         {
@@ -1753,6 +1765,18 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "maximize.py",
+          "size": 572,
+          "lines": 17,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "Main.py",
+          "size": 966,
+          "lines": 30,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "functions.py",
           "size": 10537,
           "lines": 183,
@@ -1768,18 +1792,6 @@
           "name": "reg.py",
           "size": 1018,
           "lines": 43,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "maximize.py",
-          "size": 572,
-          "lines": 17,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "Main.py",
-          "size": 966,
-          "lines": 30,
           "last_modified": "2026-12-30"
         }
       ],
@@ -1842,11 +1854,13 @@
         "katakana2hiragana.py",
         "left_view_of_binary_tree.py",
         "linear_search.py",
+        "longest_common_prefix.py",
         "macspoofer.py",
         "mad-libs-gen.py",
         "matrix.py",
         "median_of_two_sorted_array.py",
         "merge_sort.py",
+        "minimum_absolute_value.py",
         "nmap.py",
         "number_guessing_game.py",
         "packetflooder.py",
@@ -1877,8 +1891,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 127354,
-      "total_lines": 4286
+      "total_size": 129866,
+      "total_lines": 4332
     },
     {
       "name": "Rust",
@@ -1993,6 +2007,16 @@
   ],
   "commits": [
     {
+      "author": "Baghas Rizaluddin",
+      "message": "Longest common prefix (#387)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Andreas",
       "message": "Fix ValueError in \"Python/1's complement.py\" (#395)",
       "date": "2026-12-30"
@@ -2006,21 +2030,11 @@
       "author": "Emmanuel Ferdman",
       "message": "Fix duplicate light-curve method and restore download error handling (#377)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-29"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 265,
-    "total_lines": 13550
+    "total_files": 267,
+    "total_lines": 13596
   }
 }
