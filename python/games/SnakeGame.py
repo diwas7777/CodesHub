@@ -35,7 +35,7 @@ class SnakeMovements:
   snpos = snake_pos
   
   snpos = None
-	def main(self):
+  def main(self):
       if self.snpos == "up":
         self.y = snake.ycor()
         snake.sety(self.y + 15)
@@ -52,17 +52,17 @@ class SnakeMovements:
         self.x = snake.xcor()
         snake.setx(self.x - 15)
         
-    def SnakeUp(self):
-      self.snpos = "up"
-      
-    def SnakeDown(self):
-      self.snpos = "down"
-      
-    def SnakeRight(self):
-      self.snpos = "right"
-      
-    def SnakeLeft(self):
-      self.snpos = "left"
+  def SnakeUp(self):
+    self.snpos = "up"
+    
+  def SnakeDown(self):
+    self.snpos = "down"
+    
+  def SnakeRight(self):
+    self.snpos = "right"
+    
+  def SnakeLeft(self):
+    self.snpos = "left"
       
 instanceVar = SnakeMovements()
 
