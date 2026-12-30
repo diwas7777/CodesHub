@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 05:17:37",
+  "last_updated": "2026-12-30 14:47:54",
   "languages": [
     {
       "name": "C",
@@ -1238,8 +1238,8 @@
         },
         {
           "name": "AstroPhysics.py",
-          "size": 2834,
-          "lines": 73,
+          "size": 2821,
+          "lines": 74,
           "last_modified": "2026-12-30"
         },
         {
@@ -1877,8 +1877,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 127044,
-      "total_lines": 4277
+      "total_size": 127031,
+      "total_lines": 4278
     },
     {
       "name": "Rust",
@@ -1993,6 +1993,16 @@
   ],
   "commits": [
     {
+      "author": "Emmanuel Ferdman",
+      "message": "Fix duplicate light-curve method and restore download error handling (#377)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "github-actions[bot]",
       "message": "docs: Update site_data.json [skip ci]",
       "date": "2026-12-29"
@@ -2006,21 +2016,11 @@
       "author": "github-actions[bot]",
       "message": "docs: Update site_data.json [skip ci]",
       "date": "2026-12-27"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-26"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-25"
     }
   ],
   "stats": {
     "total_languages": 15,
     "total_files": 265,
-    "total_lines": 13541
+    "total_lines": 13542
   }
 }
