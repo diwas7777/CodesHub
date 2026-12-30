@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:37:08",
+  "last_updated": "2026-12-30 15:38:21",
   "languages": [
     {
       "name": "C",
@@ -863,6 +863,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "WordPattern.java",
+          "size": 986,
+          "lines": 33,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "add_two_numbers.java",
           "size": 318,
           "lines": 15,
@@ -917,9 +923,9 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "Main.java",
-          "size": 1024,
-          "lines": 33,
+          "name": "Si.java",
+          "size": 558,
+          "lines": 26,
           "last_modified": "2026-12-30"
         },
         {
@@ -929,27 +935,9 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "GuessNumber.java",
-          "size": 934,
-          "lines": 44,
-          "last_modified": "2026-12-30"
-        },
-        {
           "name": "Main.java",
-          "size": 634,
-          "lines": 35,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "MagicalBinaryString.java",
-          "size": 1586,
-          "lines": 53,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "PairMakesSum.java",
-          "size": 1741,
-          "lines": 72,
+          "size": 1024,
+          "lines": 33,
           "last_modified": "2026-12-30"
         },
         {
@@ -1001,9 +989,27 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "Si.java",
-          "size": 558,
-          "lines": 26,
+          "name": "MagicalBinaryString.java",
+          "size": 1586,
+          "lines": 53,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "PairMakesSum.java",
+          "size": 1741,
+          "lines": 72,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "GuessNumber.java",
+          "size": 934,
+          "lines": 44,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "Main.java",
+          "size": 634,
+          "lines": 35,
           "last_modified": "2026-12-30"
         }
       ],
@@ -1024,6 +1030,7 @@
         "ReverseStringWordWise.java",
         "ShoppingList.java",
         "ToDoListApp.java",
+        "WordPattern.java",
         "add_two_numbers.java",
         "arrayList",
         "exchangeValues",
@@ -1040,8 +1047,8 @@
         "spy number in java",
         "switchCase"
       ],
-      "total_size": 40685,
-      "total_lines": 1617
+      "total_size": 41671,
+      "total_lines": 1650
     },
     {
       "name": "Javascript",
@@ -1126,6 +1133,42 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "index.html",
+          "size": 541,
+          "lines": 20,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "script.js",
+          "size": 3426,
+          "lines": 133,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.html",
+          "size": 533,
+          "lines": 18,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.js",
+          "size": 4144,
+          "lines": 149,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.js",
+          "size": 947,
+          "lines": 44,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "index.test.js",
+          "size": 351,
+          "lines": 12,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "app.js",
           "size": 504,
           "lines": 20,
@@ -1135,30 +1178,6 @@
           "name": "index.html",
           "size": 566,
           "lines": 25,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.html",
-          "size": 1685,
-          "lines": 58,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "scripts.js",
-          "size": 2468,
-          "lines": 103,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "storage.html",
-          "size": 1557,
-          "lines": 45,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "storage.js",
-          "size": 1333,
-          "lines": 53,
           "last_modified": "2026-12-30"
         },
         {
@@ -1186,39 +1205,27 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "index.js",
-          "size": 947,
-          "lines": 44,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "index.test.js",
-          "size": 351,
-          "lines": 12,
-          "last_modified": "2026-12-30"
-        },
-        {
           "name": "index.html",
-          "size": 541,
-          "lines": 20,
+          "size": 1685,
+          "lines": 58,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "script.js",
-          "size": 3426,
-          "lines": 133,
+          "name": "scripts.js",
+          "size": 2468,
+          "lines": 103,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "index.html",
-          "size": 533,
-          "lines": 18,
+          "name": "storage.html",
+          "size": 1557,
+          "lines": 45,
           "last_modified": "2026-12-30"
         },
         {
-          "name": "index.js",
-          "size": 4144,
-          "lines": 149,
+          "name": "storage.js",
+          "size": 1333,
+          "lines": 53,
           "last_modified": "2026-12-30"
         }
       ],
@@ -1857,15 +1864,9 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "maximize.py",
-          "size": 572,
-          "lines": 17,
-          "last_modified": "2026-12-30"
-        },
-        {
-          "name": "Main.py",
-          "size": 966,
-          "lines": 30,
+          "name": "app.py",
+          "size": 1440,
+          "lines": 40,
           "last_modified": "2026-12-30"
         },
         {
@@ -1881,21 +1882,27 @@
           "last_modified": "2026-12-30"
         },
         {
-          "name": "app.py",
-          "size": 1440,
-          "lines": 40,
-          "last_modified": "2026-12-30"
-        },
-        {
           "name": "reg.py",
           "size": 1018,
           "lines": 43,
           "last_modified": "2026-12-30"
         },
         {
+          "name": "maximize.py",
+          "size": 572,
+          "lines": 17,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "task_agent.py",
           "size": 853,
           "lines": 38,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "Main.py",
+          "size": 966,
+          "lines": 30,
           "last_modified": "2026-12-30"
         }
       ],
@@ -2119,6 +2126,16 @@
   ],
   "commits": [
     {
+      "author": "PRIYANSH",
+      "message": "Create solution.java (#357)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "ti-v",
       "message": "Creating and Annotating a Basic Calculator Example in PYTHON (#359)",
       "date": "2026-12-30"
@@ -2132,21 +2149,11 @@
       "author": "Kirti Pratihar",
       "message": "Create Simple_Password_Manager (#355)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Khizer Ahmed",
-      "message": "add flash card app (#368)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 283,
-    "total_lines": 14825
+    "total_files": 284,
+    "total_lines": 14858
   }
 }
