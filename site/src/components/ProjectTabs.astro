@@ -1,0 +1,105 @@
+---
+import CodeFile from "@/components/CodeFile.astro"
+import type { Project } from "@/lib/content"
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+---
+
+<!--
+  Progressive enhancement: without JavaScript every file is listed one
+  after another. The script below turns the list into WAI-ARIA tabs.
+-->
+<div data-project-tabs class="flex flex-col gap-3">
+  <div
+    role="tablist"
+    aria-label={`Files in ${project.title}`}
+    hidden
+    data-tablist
+    class="inline-flex h-9 w-fit max-w-full items-center overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground"
+  >
+    {project.files.map((file, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${file.anchor}-tab`}
+        aria-controls={file.anchor}
+        aria-selected={index === 0 ? "true" : "false"}
+        tabindex={index === 0 ? 0 : -1}
+        data-tab={file.anchor}
+        class="inline-flex h-full shrink-0 items-center rounded-md border border-transparent px-2.5 font-mono text-[13px] font-medium whitespace-nowrap text-foreground/70 transition-colors hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm dark:text-muted-foreground dark:aria-selected:border-input dark:aria-selected:bg-input/30 dark:aria-selected:text-foreground"
+      >
+        {file.relativePath}
+      </button>
+    ))}
+  </div>
+  <div class="flex flex-col gap-6" data-panels>
+    {project.files.map((file) => (
+      <div id={file.anchor} data-panel>
+        <CodeFile file={file} />
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  function enhance(root: HTMLElement) {
+    const tablist = root.querySelector<HTMLElement>("[data-tablist]")
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")]
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")]
+    if (!tablist || tabs.length === 0) return
+
+    const select = (index: number, focus: boolean) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === index
+        tab.setAttribute("aria-selected", String(selected))
+        tab.tabIndex = selected ? 0 : -1
+        panels[i].hidden = !selected
+      })
+      if (focus) tabs[index].focus()
+    }
+
+    panels.forEach((panel, i) => {
+      panel.setAttribute("role", "tabpanel")
+      panel.setAttribute("aria-labelledby", tabs[i].id)
+    })
+    tablist.hidden = false
+    root.querySelector("[data-panels]")?.classList.remove("gap-6")
+
+    const fromHash = () => panels.findIndex((panel) => `#${panel.id}` === window.location.hash)
+    select(Math.max(0, fromHash()), false)
+    window.addEventListener("hashchange", () => {
+      const index = fromHash()
+      if (index !== -1) select(index, false)
+    })
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => {
+        select(i, false)
+        history.replaceState(null, "", `#${panels[i].id}`)
+      })
+      tab.addEventListener("keydown", (event) => {
+        const last = tabs.length - 1
+        const next =
+          event.key === "ArrowRight"
+            ? (i + 1) % tabs.length
+            : event.key === "ArrowLeft"
+              ? (i - 1 + tabs.length) % tabs.length
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? last
+                  : -1
+        if (next === -1) return
+        event.preventDefault()
+        select(next, true)
+        history.replaceState(null, "", `#${panels[next].id}`)
+      })
+    })
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-project-tabs]").forEach(enhance)
+</script>

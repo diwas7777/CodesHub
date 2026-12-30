@@ -1,0 +1,219 @@
+---
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  GitPullRequestIcon,
+  HeartHandshakeIcon,
+  SparklesIcon,
+} from "lucide-react"
+
+import GitHubIcon from "@/components/GitHubIcon.astro"
+import LanguageIcon from "@/components/LanguageIcon.astro"
+import SearchTrigger from "@/components/SearchTrigger.astro"
+import { buttonVariants } from "@/components/ui/button"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { getContent } from "@/lib/content"
+import { formatDate, plural } from "@/lib/format"
+import { REPO, github } from "@/lib/repo"
+import { cn } from "@/lib/utils"
+
+const { groups, stats, recent } = getContent()
+
+const statItems = [
+  { label: "Languages", value: stats.languages },
+  { label: "Snippets", value: stats.snippets },
+  { label: "Projects", value: stats.projects },
+  { label: "Contributors", value: stats.contributors },
+]
+---
+
+<BaseLayout>
+  <section class="border-b">
+    <div class="mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20 lg:px-8">
+      <a
+        href={REPO.url}
+        class="mb-6 inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <SparklesIcon className="size-3.5" aria-hidden="true" />
+        Open source · {plural(stats.contributors, "contributor")}
+        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+      </a>
+      <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+        Learn from real code, one snippet at a time.
+      </h1>
+      <p class="mt-5 max-w-2xl text-base text-balance text-muted-foreground sm:text-lg">
+        {plural(stats.snippets, "snippet")} and {plural(stats.projects, "project")} in {stats.languages}{" "}
+        languages: algorithms, data structures, patterns and small apps, written by students for students.
+      </p>
+      <div class="mt-8 w-full max-w-xl">
+        <SearchTrigger variant="hero" placeholder="Search snippets and projects…" />
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <a href="#languages" class={buttonVariants({ variant: "default", size: "lg" })}>
+          Browse languages
+          <ArrowRightIcon aria-hidden="true" />
+        </a>
+        <a href={github.contributing} class={buttonVariants({ variant: "outline", size: "lg" })}>
+          <GitPullRequestIcon aria-hidden="true" />
+          Contribute a snippet
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="stats-heading" class="border-b bg-muted/30">
+    <h2 id="stats-heading" class="sr-only">
+      Repository at a glance
+    </h2>
+    <dl class="mx-auto grid w-full max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
+      {statItems.map((item, index) => (
+        <div
+          class={cn(
+            "flex flex-col gap-1 px-4 py-6 sm:px-6",
+            index % 2 === 1 && "border-l",
+            index >= 2 && "border-t md:border-t-0",
+            index === 2 && "md:border-l"
+          )}
+        >
+          <dt class="text-sm text-muted-foreground">{item.label}</dt>
+          <dd class="text-3xl font-semibold tracking-tight tabular-nums">
+            {item.value.toLocaleString("en-US")}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-16 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+    <section id="languages" aria-labelledby="languages-heading" class="flex flex-col gap-6">
+      <div class="flex flex-col gap-1">
+        <h2 id="languages-heading" class="text-2xl font-semibold tracking-tight">
+          Languages
+        </h2>
+        <p class="text-muted-foreground">Pick a language to browse every snippet and project in it.</p>
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {groups.map(({ language, snippetCount, projectCount }) => (
+          <li>
+            <a
+              href={`/${language.slug}/`}
+              class="group flex h-full items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/40"
+            >
+              <LanguageIcon language={language} size="lg" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="font-medium">{language.name}</span>
+                <span class="text-sm text-muted-foreground">
+                  {plural(snippetCount, "snippet")}
+                  {projectCount > 0 && ` · ${plural(projectCount, "project")}`}
+                </span>
+              </span>
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="grid gap-12 lg:grid-cols-5">
+      <section aria-labelledby="recent-heading" class="flex flex-col gap-6 lg:col-span-3">
+        <div class="flex items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 id="recent-heading" class="text-2xl font-semibold tracking-tight">
+              Recently added
+            </h2>
+            <p class="text-muted-foreground">The latest contributions from the community.</p>
+          </div>
+          <a
+            href={`${REPO.url}/commits/${REPO.branch}`}
+            class="shrink-0 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            All commits
+          </a>
+        </div>
+        <ol class="divide-y rounded-xl border bg-card">
+          {recent.map((commit) => (
+            <li class="flex flex-col gap-2 p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <a
+                  href={github.commit(commit.sha)}
+                  class="min-w-0 font-medium break-words underline-offset-4 hover:underline"
+                >
+                  {commit.subject}
+                </a>
+                <span class="text-sm text-muted-foreground">
+                  {commit.author} · <time datetime={commit.date}>{formatDate(commit.date)}</time>
+                </span>
+              </div>
+              <ul class="flex flex-wrap gap-1.5" aria-label="Changed snippets">
+                {commit.entries.slice(0, 4).map((entry) => (
+                  <li>
+                    <a
+                      href={entry.url}
+                      class="inline-flex h-6 items-center gap-1.5 rounded-md border bg-background px-2 text-xs transition-colors hover:bg-muted"
+                    >
+                      <LanguageIcon language={entry.language} size="dot" />
+                      {entry.title}
+                    </a>
+                  </li>
+                ))}
+                {commit.entries.length > 4 && (
+                  <li class="inline-flex h-6 items-center px-1 text-xs text-muted-foreground">
+                    +{commit.entries.length - 4} more
+                  </li>
+                )}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="contribute-heading" class="flex flex-col gap-6 lg:col-span-2">
+        <div class="flex flex-col gap-1">
+          <h2 id="contribute-heading" class="text-2xl font-semibold tracking-tight">
+            Contribute
+          </h2>
+          <p class="text-muted-foreground">CodesHub grows one pull request at a time. Yours is welcome.</p>
+        </div>
+        <div class="flex flex-col gap-5 rounded-xl border bg-card p-6">
+          <ol class="flex flex-col gap-4 text-sm">
+            <li class="flex gap-3">
+              <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
+                1
+              </span>
+              <span>Fork the repository and add your file to the matching language folder.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
+                2
+              </span>
+              <span>Give it a descriptive name and a short comment explaining what it does.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
+                3
+              </span>
+              <span>Open a pull request. Once merged, it appears here automatically.</span>
+            </li>
+          </ol>
+          <div class="flex flex-wrap gap-2">
+            <a href={github.contributing} class={buttonVariants({ variant: "default" })}>
+              <BookOpenIcon aria-hidden="true" />
+              Contributing guide
+            </a>
+            <a href={github.goodFirstIssues} class={buttonVariants({ variant: "outline" })}>
+              <HeartHandshakeIcon aria-hidden="true" />
+              Good first issues
+            </a>
+            <a href={REPO.url} class={buttonVariants({ variant: "ghost" })}>
+              <GitHubIcon class="size-4" />
+              Star on GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

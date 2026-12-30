@@ -1,0 +1,78 @@
+---
+import { FileIcon, FileTextIcon, FolderIcon } from "lucide-react"
+
+import CodeFile from "@/components/CodeFile.astro"
+import type { Project, SourceFile } from "@/lib/content"
+import { formatBytes, plural } from "@/lib/format"
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+
+// Group files by folder for the sidebar, keeping the order of first appearance.
+const folders = new Map<string, SourceFile[]>()
+for (const file of project.files) {
+  const folder = file.relativePath.includes("/")
+    ? file.relativePath.slice(0, file.relativePath.lastIndexOf("/"))
+    : ""
+  folders.set(folder, [...(folders.get(folder) ?? []), file])
+}
+---
+
+<div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+  <nav aria-label={`Files in ${project.title}`} class="lg:sticky lg:top-20 lg:self-start">
+    <p class="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      {plural(project.files.length, "file")}
+    </p>
+    <div class="flex max-h-[min(24rem,60svh)] flex-col gap-3 overflow-y-auto rounded-lg border p-1.5 lg:max-h-[calc(100svh-8rem)] lg:border-0 lg:p-0">
+      {[...folders].map(([folder, files]) => (
+        <div class="flex flex-col gap-0.5">
+          {folder && (
+            <p class="flex items-center gap-1.5 px-2 pt-1 font-mono text-xs break-all text-muted-foreground">
+              <FolderIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              {folder}/
+            </p>
+          )}
+          <ul class="flex flex-col gap-0.5">
+            {files.map((file) => (
+              <li>
+                <a
+                  href={`#${file.anchor}`}
+                  class:list={[
+                    "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                    folder && "pl-5",
+                  ]}
+                  title={file.path}
+                >
+                  {file.code !== undefined ? (
+                    <FileTextIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <FileIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span class="min-w-0 flex-1 truncate font-mono text-[13px]">{file.name}</span>
+                  <span class="shrink-0 text-[11px] tabular-nums">
+                    {file.code !== undefined ? (
+                      <>
+                        {file.lines}
+                        <span class="sr-only"> lines</span>
+                      </>
+                    ) : (
+                      formatBytes(file.bytes)
+                    )}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </nav>
+  <div class="flex min-w-0 flex-col gap-6">
+    {project.files.map((file) => (
+      <CodeFile file={file} id={file.anchor} />
+    ))}
+  </div>
+</div>

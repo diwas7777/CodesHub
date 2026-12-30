@@ -1,0 +1,22 @@
+---
+import { ArrowLeftIcon } from "lucide-react"
+
+import SearchTrigger from "@/components/SearchTrigger.astro"
+import { buttonVariants } from "@/components/ui/button"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+---
+
+<BaseLayout title="Page not found" description="This page does not exist on CodesHub." noindex>
+  <div class="mx-auto flex w-full max-w-xl flex-col items-center gap-6 px-4 py-24 text-center sm:py-32">
+    <p class="font-mono text-sm text-muted-foreground">404</p>
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Page not found</h1>
+    <p class="text-balance text-muted-foreground">
+      The snippet may have been renamed or moved. Try searching for it, or head back to the home page.
+    </p>
+    <SearchTrigger variant="hero" placeholder="Search snippets and projects…" />
+    <a href="/" class={buttonVariants({ variant: "outline" })}>
+      <ArrowLeftIcon aria-hidden="true" />
+      Back to home
+    </a>
+  </div>
+</BaseLayout>

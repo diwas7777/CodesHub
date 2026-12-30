@@ -1,0 +1,21 @@
+# Site (site/) build output and dependencies
+site/node_modules/
+site/dist/
+site/.astro/
+
+# Playwright artifacts
+site/test-results/
+site/playwright-report/
+site/blob-report/
+site/playwright/.cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Local environment files
+.env
+.env.*
+!.env.example

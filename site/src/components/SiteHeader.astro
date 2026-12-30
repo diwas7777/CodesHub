@@ -1,0 +1,66 @@
+---
+import GitHubIcon from "@/components/GitHubIcon.astro"
+import MobileNav from "@/components/islands/MobileNav"
+import ThemeToggle from "@/components/islands/ThemeToggle"
+import Logo from "@/components/Logo.astro"
+import SearchTrigger from "@/components/SearchTrigger.astro"
+import { buttonVariants } from "@/components/ui/button"
+import { getContent } from "@/lib/content"
+import { REPO } from "@/lib/repo"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  activeLanguage?: string
+}
+
+const { activeLanguage } = Astro.props
+const { groups } = getContent()
+const navLanguages = groups.map((group) => ({
+  name: group.language.name,
+  slug: group.language.slug,
+  count: group.entries.length,
+}))
+---
+
+<header class="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur-md supports-backdrop-filter:bg-background/75">
+  <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+    <MobileNav client:intent languages={navLanguages} active={activeLanguage} />
+    <a href="/" class="mr-2 flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight xl:mr-4">
+      <Logo class="size-6" />
+      <span>CodesHub</span>
+    </a>
+    <nav aria-label="Languages" class="hidden xl:block">
+      <ul class="flex items-center gap-0.5 text-sm">
+        {navLanguages.map((language) => {
+          const active = language.slug === activeLanguage
+          return (
+            <li>
+              <a
+                href={`/${language.slug}/`}
+                aria-current={active ? "page" : undefined}
+                class={cn(
+                  "rounded-md px-2 py-1.5 transition-colors hover:text-foreground",
+                  active ? "font-medium text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {language.name}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1 sm:gap-2">
+      <SearchTrigger variant="header" class="size-9 justify-center sm:size-auto sm:justify-start" />
+      <a
+        href={REPO.url}
+        class={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+        aria-label="CodesHub on GitHub"
+        rel="noopener"
+      >
+        <GitHubIcon class="size-4.5" />
+      </a>
+      <ThemeToggle client:intent />
+    </div>
+  </div>
+</header>

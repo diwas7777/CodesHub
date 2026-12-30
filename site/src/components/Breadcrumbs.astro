@@ -1,0 +1,37 @@
+---
+import { ChevronRightIcon } from "lucide-react"
+
+interface Crumb {
+  label: string
+  href?: string
+}
+
+interface Props {
+  items: Crumb[]
+}
+
+const { items } = Astro.props
+const trail: Crumb[] = [{ label: "Home", href: "/" }, ...items]
+---
+
+<nav aria-label="Breadcrumb">
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground">
+    {trail.map((crumb, index) => {
+      const last = index === trail.length - 1
+      return (
+        <li class="inline-flex items-center gap-1.5">
+          {last || !crumb.href ? (
+            <span aria-current={last ? "page" : undefined} class="font-normal text-foreground">
+              {crumb.label}
+            </span>
+          ) : (
+            <a href={crumb.href} class="rounded-sm transition-colors hover:text-foreground">
+              {crumb.label}
+            </a>
+          )}
+          {!last && <ChevronRightIcon className="size-3.5" aria-hidden="true" />}
+        </li>
+      )
+    })}
+  </ol>
+</nav>

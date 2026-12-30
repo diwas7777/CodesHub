@@ -1,0 +1,52 @@
+---
+import { SearchIcon } from "lucide-react"
+
+import Kbd from "@/components/Kbd.astro"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  variant: "header" | "hero"
+  placeholder?: string
+  class?: string
+}
+
+const { variant, placeholder = "Search snippets…", class: className } = Astro.props
+---
+
+{variant === "header" ? (
+  <button
+    type="button"
+    data-search-trigger
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-keyshortcuts="Meta+K Control+K"
+    class={cn(
+      "inline-flex h-9 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground sm:w-48 sm:pr-1.5 lg:w-60 dark:bg-input/30",
+      className
+    )}
+  >
+    <SearchIcon className="size-4 shrink-0" aria-hidden="true" />
+    <span class="sr-only sm:not-sr-only sm:flex-1 sm:text-left">{placeholder}</span>
+    <Kbd class="hidden sm:inline-flex">
+      <span data-mod-key>⌘</span>K
+    </Kbd>
+  </button>
+) : (
+  <button
+    type="button"
+    data-search-trigger
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-keyshortcuts="Meta+K Control+K"
+    class={cn(
+      "group flex h-12 w-full items-center gap-3 rounded-lg border border-input bg-background px-4 text-left text-base text-muted-foreground shadow-sm transition-colors hover:border-ring/60 hover:text-foreground dark:bg-input/30",
+      className
+    )}
+  >
+    <SearchIcon className="size-5 shrink-0" aria-hidden="true" />
+    <span class="flex-1 truncate">{placeholder}</span>
+    <Kbd class="h-6 px-2 text-xs">
+      <span data-mod-key>⌘</span>K
+    </Kbd>
+  </button>
+)}
