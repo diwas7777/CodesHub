@@ -8,6 +8,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "@/components/ui/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { scoreEntry, type SearchEntry, type SearchIndex } from "@/lib/search"
@@ -189,9 +190,9 @@ export default function CommandMenu() {
                         {language.label}
                       </span>
                       <span>{language.name}</span>
-                      <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
+                      <CommandShortcut className="font-mono tracking-normal tabular-nums">
                         {language.count}
-                      </span>
+                      </CommandShortcut>
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -210,9 +211,9 @@ export default function CommandMenu() {
                           <FileCodeIcon aria-hidden="true" className="text-muted-foreground" />
                         )}
                         <span className="truncate">{entry.title}</span>
-                        <span className="ml-auto max-w-[45%] truncate font-mono text-xs text-muted-foreground">
+                        <CommandShortcut className="max-w-[45%] truncate font-mono tracking-normal">
                           {entry.path}
-                        </span>
+                        </CommandShortcut>
                       </CommandItem>
                     ))}
                   </CommandGroup>

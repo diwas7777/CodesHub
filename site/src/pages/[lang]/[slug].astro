@@ -48,6 +48,13 @@ const facts: { label: string; value: string; datetime?: string }[] = [
     : []),
 ]
 
+// On the two-column mobile grid, contributors take a full row, and so does
+// the last other fact when there is an odd number of them.
+const contributorIndex = facts.findIndex((fact) => fact.label.startsWith("Contributor"))
+const otherFacts = contributorIndex === -1 ? facts.length : facts.length - 1
+const fullWidthOnMobile = (index: number) =>
+  index === contributorIndex || (otherFacts % 2 === 1 && index === otherFacts - 1)
+
 const kindLabel = entry.kind === "project" ? `${language.name} project` : `${language.name} snippet`
 const description =
   entry.kind === "project"
@@ -100,11 +107,11 @@ const description =
       </div>
 
       <dl class="grid grid-cols-2 overflow-hidden rounded-xl border text-sm sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-        {facts.map((fact) => (
+        {facts.map((fact, index) => (
           <div
             class={cn(
               "-mt-px -ml-px flex flex-col gap-0.5 border-t border-l px-4 py-3",
-              fact.label.startsWith("Contributor") && "col-span-2 sm:col-span-1"
+              fullWidthOnMobile(index) && "col-span-2 sm:col-span-1"
             )}
           >
             <dt class="text-xs text-muted-foreground">{fact.label}</dt>
