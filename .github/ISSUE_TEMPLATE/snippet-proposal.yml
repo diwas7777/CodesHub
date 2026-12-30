@@ -1,0 +1,53 @@
+name: Snippet proposal
+description: Suggest a new code snippet, or claim one you'd like to write.
+title: "[Snippet]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! If you'd like to write it yourself, tick the box at the bottom and **wait until a maintainer assigns the issue to you** before opening a pull request. That way two people don't write the same snippet.
+
+        Please search [open issues](https://github.com/diwas7777/CodesHub/issues) and the language folder first to make sure it doesn't exist yet.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - C
+        - C++
+        - C#
+        - Go
+        - HTML/CSS
+        - Java
+        - JavaScript
+        - PHP
+        - Python
+        - Rust
+        - TypeScript
+        - Shell
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: What the snippet does, in a few words.
+      placeholder: Binary search on a sorted array
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What should the snippet show, and why is it useful for learners? Include the file name you'd use, such as `Python/binary_search.py`.
+    validations:
+      required: true
+  - type: checkboxes
+    id: claim
+    attributes:
+      label: Working on it
+      options:
+        - label: I'd like to work on this. I'll wait to be assigned before opening a pull request.
+          required: false
