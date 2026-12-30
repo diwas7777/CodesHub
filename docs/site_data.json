@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:13:01",
+  "last_updated": "2026-12-30 15:13:21",
   "languages": [
     {
       "name": "C",
@@ -203,6 +203,12 @@
           "name": "0-1_Knapsack.cpp",
           "size": 969,
           "lines": 45,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "3349_AdjacentIncreasingSubarrays_Detection_I.cpp",
+          "size": 1081,
+          "lines": 47,
           "last_modified": "2026-12-30"
         },
         {
@@ -592,6 +598,7 @@
       ],
       "items": [
         "0-1_Knapsack.cpp",
+        "3349_AdjacentIncreasingSubarrays_Detection_I.cpp",
         "Add_binary_num.cpp",
         "BookAllocation.cpp",
         "CRC.cpp",
@@ -658,8 +665,8 @@
         "top_view_of_a_binary_tree.cpp",
         "trapRainWater.cpp"
       ],
-      "total_size": 97560,
-      "total_lines": 4545
+      "total_size": 98641,
+      "total_lines": 4592
     },
     {
       "name": "Csharp",
@@ -2070,6 +2077,16 @@
   ],
   "commits": [
     {
+      "author": "Shafaqun Nisa",
+      "message": "solving 3349 leetcode question in cpp (#366)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Syed Khan",
       "message": "feat(cpp): add cash register example with greedy change + integer cents (#382)",
       "date": "2026-12-30"
@@ -2083,21 +2100,11 @@
       "author": "Harshit Kumar Pandey",
       "message": "Implement Dijkstra's algorithm for shortest paths (#367)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "danielbrum-py",
-      "message": "a simple and coll calculator in C (#394)",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 276,
-    "total_lines": 14360
+    "total_files": 277,
+    "total_lines": 14407
   }
 }
