@@ -19,7 +19,7 @@ import {
   type HighlightLanguage,
   type Language,
 } from "@/languages"
-import { plural } from "@/lib/format"
+import { aOrAn, plural } from "@/lib/format"
 import { slugify, stripExtension, titleFromName } from "@/lib/names"
 import type { IndexEntry } from "@/lib/git-parse"
 import {
@@ -560,13 +560,14 @@ export function entryDetail(entry: Entry): string {
 export function entryDescription(entry: Entry): string {
   const { language, topic } = entry
   if (entry.kind === "project") {
-    return `${entry.title} is a ${language.name} project with ${plural(entry.files.length, "file")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+    return `${entry.title} is ${aOrAn(language.name)} ${language.name} project with ${plural(entry.files.length, "file")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
   }
   const lines = plural(entry.file.lines, "line")
   if (!entry.summary) {
-    return `${entry.title} is a ${language.name} snippet with ${lines} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+    return `${entry.title} is ${aOrAn(language.name)} ${language.name} snippet with ${lines} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
   }
-  const context = `A ${language.name} snippet with ${lines} in the ${topic.name} topic.`
+  const article = aOrAn(language.name) === "an" ? "An" : "A"
+  const context = `${article} ${language.name} snippet with ${lines} in the ${topic.name} topic.`
   return entry.summary.length + context.length < 200 ? `${entry.summary} ${context}` : entry.summary
 }
 

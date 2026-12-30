@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { formatPeople, listOf, listSome, plural, shownPeople } from "./format.ts"
+import { aOrAn, formatPeople, listOf, listSome, plural, shownPeople } from "./format.ts"
 
 test("lists join with commas and a final and", () => {
   assert.equal(listOf([]), "")
@@ -19,6 +19,13 @@ test("people beyond the limit are counted, and shownPeople names the rest", () =
   assert.deepEqual(shownPeople(names, 4), ["Ann", "Bo", "Cy"])
   assert.deepEqual(shownPeople(names.slice(0, 2), 4), ["Ann", "Bo"])
   assert.equal(formatPeople(["Ann"]), "Ann")
+})
+
+test("a or an, by sound", () => {
+  for (const name of ["C", "C++", "C#", "Go", "Java", "JavaScript", "PHP", "Python", "Rust", "TypeScript"]) {
+    assert.equal(aOrAn(name), "a", name)
+  }
+  for (const name of ["HTML", "SQL", "R", "Elixir", "OCaml"]) assert.equal(aOrAn(name), "an", name)
 })
 
 test("plural", () => {

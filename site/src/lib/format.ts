@@ -26,6 +26,15 @@ export function plural(count: number, singular: string, pluralForm = `${singular
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : pluralForm}`
 }
 
+/**
+ * `"a"` or `"an"` for a name, by sound: "a Python snippet", "an HTML
+ * snippet". Initialisms whose first letter sounds like a vowel, such as
+ * HTML or SQL, take "an".
+ */
+export function aOrAn(name: string): "a" | "an" {
+  return /^([AEIOUaeiou]|[FHLMNRSX]([A-Z+#]|$))/.test(name) ? "an" : "a"
+}
+
 /** `["A", "B", "C"]` → `"A, B and C"`. */
 export function listOf(items: string[]): string {
   return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
