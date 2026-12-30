@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:54:45",
+  "last_updated": "2026-12-30 14:55:47",
   "languages": [
     {
       "name": "C",
@@ -1378,6 +1378,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "SelectionSort.py",
+          "size": 872,
+          "lines": 31,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "ShoppingList.py",
           "size": 2345,
           "lines": 74,
@@ -1853,6 +1859,7 @@
         "Queue_LinkedList.py",
         "RockPaperScissor.py",
         "Rock_Paper_Scissors.py",
+        "SelectionSort.py",
         "ShoppingList.py",
         "SnakeGame.py",
         "Stack_LiskedList.py",
@@ -1926,8 +1933,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 132751,
-      "total_lines": 4422
+      "total_size": 133623,
+      "total_lines": 4453
     },
     {
       "name": "Rust",
@@ -2042,6 +2049,16 @@
   ],
   "commits": [
     {
+      "author": "Dharmin Rajkotiya",
+      "message": "Add Selection Sort implementation (#383)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Baghas Rizaluddin",
       "message": "add is_palindrome problem code (#388)",
       "date": "2026-12-30"
@@ -2055,21 +2072,11 @@
       "author": "JohnP",
       "message": "Simple CLI Shopping List app in 4 langs(c,cpp,py,java) (#384)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Baghas Rizaluddin",
-      "message": "Longest common prefix (#387)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 272,
-    "total_lines": 14031
+    "total_files": 273,
+    "total_lines": 14062
   }
 }
