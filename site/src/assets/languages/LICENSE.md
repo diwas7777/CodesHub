@@ -29,3 +29,5 @@ The logos themselves are trademarks of their owners. CodesHub uses them only to 
 | `typescript.svg` | `icons/typescript/typescript-original.svg` |
 
 Changes from the originals: whitespace between elements and `data-name` attributes are removed, `xlink:href` is replaced with `href`, and ids are renamed to single letters. The shapes and colours are unchanged. `LanguageLogo.astro` prefixes the ids again on every page, so several logos can share one page. A unit test in `src/lib/svg.test.ts` rejects scripts, event handlers, `<foreignObject>`, `<style>` and external references in these files.
+
+The README shows the same logos from [`.github/assets/languages/`](../../../../.github/assets/languages/). Each file there is one of these logos nested in a 48 by 48 tile, white or, for C, dark grey, so it reads on GitHub's light and dark themes. If you add or change a logo here, copy one of those files and replace the inner `<svg>` with the new logo.
