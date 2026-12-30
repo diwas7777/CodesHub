@@ -7,7 +7,9 @@ import EntryList from "@/components/EntryList.astro"
 import LanguageLogo from "@/components/LanguageLogo.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent, type TopicGroup } from "@/lib/content"
-import { plural } from "@/lib/format"
+import { listSome, plural } from "@/lib/format"
+import { collectionPage } from "@/lib/jsonld"
+import { SITE, absoluteUrl } from "@/lib/site"
 
 export const getStaticPaths = (() =>
   getContent().topics.map((group) => ({
@@ -22,9 +24,25 @@ interface Props {
 const { group } = Astro.props
 const { topic, languages } = group
 const summary = `${countSummary(group)} in ${plural(languages.length, "language")}`
+const byLanguage = [...languages]
+  .sort((a, b) => b.entries.length - a.entries.length)
+  .map(({ language, entries }) => `${language.name} (${entries.length})`)
+const description = `${summary}: ${listSome(byLanguage, 4)}. ${topic.description}`
+const structuredData = [
+  collectionPage({
+    name: topic.name,
+    description,
+    url: absoluteUrl(`/topics/${topic.slug}/`),
+    siteUrl: SITE.url,
+    items: group.entries.map((entry) => ({
+      name: `${entry.title} in ${entry.language.name}`,
+      url: absoluteUrl(entry.url),
+    })),
+  }),
+]
 ---
 
-<BaseLayout title={topic.name} description={`${summary}. ${topic.description}`} activeNav="topics">
+<BaseLayout title={topic.name} description={description} activeNav="topics" structuredData={structuredData}>
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <Breadcrumbs items={[{ label: "Topics", href: "/topics/" }, { label: topic.name }]} />
     <header class="flex flex-col gap-2">

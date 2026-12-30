@@ -8,7 +8,10 @@ import LanguageLogo from "@/components/LanguageLogo.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent, type Entry } from "@/lib/content"
+import { listSome } from "@/lib/format"
+import { collectionPage } from "@/lib/jsonld"
 import { github } from "@/lib/repo"
+import { SITE, absoluteUrl } from "@/lib/site"
 import { OTHER_TOPIC, type Topic } from "@/lib/topics"
 import type { Language } from "@/languages"
 
@@ -33,14 +36,29 @@ const summary = countSummary({
 })
 const isOther = topic === OTHER_TOPIC
 const folder = isOther ? language.folder : `${language.folder}/${topic.slug}`
+const titles = listSome(
+  entries.map((entry) => entry.title),
+  5
+)
 const description = isOther
-  ? `${language.name} files on CodesHub that are not in a topic folder yet.`
-  : `${summary} about ${topic.name.toLowerCase()} in ${language.name}. ${topic.description}`
+  ? `${summary} in ${language.name} that are not in a topic folder yet: ${titles}.`
+  : `${summary} about ${topic.name.toLowerCase()} in ${language.name}: ${titles}.`
+const title = `${topic.name} in ${language.name}`
+const structuredData = [
+  collectionPage({
+    name: title,
+    description,
+    url: absoluteUrl(`/${language.slug}/${topic.slug}/`),
+    siteUrl: SITE.url,
+    items: entries.map((entry) => ({ name: entry.title, url: absoluteUrl(entry.url) })),
+  }),
+]
 ---
 
 <BaseLayout
-  title={`${topic.name} in ${language.name}`}
+  title={title}
   description={description}
+  structuredData={structuredData}
   activeLanguage={language.slug}
 >
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">

@@ -26,11 +26,34 @@ export function plural(count: number, singular: string, pluralForm = `${singular
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : pluralForm}`
 }
 
+/**
+ * `"a"` or `"an"` for a name, by sound: "a Python snippet", "an HTML
+ * snippet". Initialisms whose first letter sounds like a vowel, such as
+ * HTML or SQL, take "an".
+ */
+export function aOrAn(name: string): "a" | "an" {
+  return /^([AEIOUaeiou]|[FHLMNRSX]([A-Z+#]|$))/.test(name) ? "an" : "a"
+}
+
+/** `["A", "B", "C"]` → `"A, B and C"`. */
+export function listOf(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
+}
+
+/** `["A", "B", "C", "D"]` with `max` 2 → `"A, B and 2 more"`. */
+export function listSome(items: string[], max: number): string {
+  if (items.length <= max) return listOf(items)
+  return `${items.slice(0, max).join(", ")} and ${items.length - max} more`
+}
+
+/** The names `formatPeople` writes out. The rest are counted as "others". */
+export function shownPeople(names: string[], max = 3): string[] {
+  return names.length <= max ? names : names.slice(0, max - 1)
+}
+
 /** `["Ann", "Bo", "Cy", "Di"]` → `"Ann, Bo and 2 others"`. */
 export function formatPeople(names: string[], max = 3): string {
-  if (names.length <= max) {
-    return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
-  }
-  const rest = names.length - (max - 1)
-  return `${names.slice(0, max - 1).join(", ")} and ${rest} others`
+  const shown = shownPeople(names, max)
+  if (shown.length === names.length) return listOf(names)
+  return `${shown.join(", ")} and ${names.length - shown.length} others`
 }

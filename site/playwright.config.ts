@@ -6,6 +6,8 @@ const baseURL = `http://127.0.0.1:${PORT}`
 /** Smoke tests run against the production build (`pnpm build` first). */
 export default defineConfig({
   testDir: "./tests",
+  // tests/build/*.test.ts check the build output with node --test (`pnpm test:build`).
+  testMatch: "**/*.spec.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

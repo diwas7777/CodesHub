@@ -8,8 +8,10 @@ import LanguageLogo from "@/components/LanguageLogo.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, entryDetail, getContent, type LanguageGroup } from "@/lib/content"
-import { formatDate } from "@/lib/format"
+import { formatDate, listSome, plural } from "@/lib/format"
+import { collectionPage } from "@/lib/jsonld"
 import { github } from "@/lib/repo"
+import { SITE, absoluteUrl } from "@/lib/site"
 
 export const getStaticPaths = (() =>
   getContent().groups.map((group) => ({
@@ -40,12 +42,31 @@ const filterSections: FilterSection[] = sections.map(({ topic, entries }) => ({
 
 const summary = countSummary(group)
 const topicCount = sections.length
+const largest = [...sections]
+  .sort((a, b) => b.entries.length - a.entries.length)
+  .map(({ topic, entries }) => `${topic.name} (${entries.length})`)
+const description = [
+  plural(group.snippetCount, `${language.name} snippet`),
+  group.projectCount > 0 ? ` and ${plural(group.projectCount, "project")}` : "",
+  ` in ${plural(topicCount, "topic")}: ${listSome(largest, 3)}.`,
+].join("")
+const title = `${language.name} snippets`
+const structuredData = [
+  collectionPage({
+    name: title,
+    description,
+    url: absoluteUrl(`/${language.slug}/`),
+    siteUrl: SITE.url,
+    items: group.entries.map((entry) => ({ name: entry.title, url: absoluteUrl(entry.url) })),
+  }),
+]
 ---
 
 <BaseLayout
-  title={`${language.name} snippets`}
-  description={`${summary} written in ${language.name}, grouped into ${topicCount} topics. Each page shows the source with syntax highlighting and links to GitHub.`}
+  title={title}
+  description={description}
   activeLanguage={language.slug}
+  structuredData={structuredData}
 >
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <Breadcrumbs items={[{ label: language.name }]} />
