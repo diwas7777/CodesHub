@@ -7,7 +7,6 @@
  * - Each subfolder of a language folder is a **project**; all files
  *   below it (recursively) belong to that project.
  */
-import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import {
@@ -20,7 +19,15 @@ import {
   type Language,
 } from "@/languages"
 import { slugify, stripExtension, titleFromName } from "@/lib/names"
-import { REPO_ROOT, isShallowClone, listTrackedFiles, readHistory, type Commit } from "@/lib/repo"
+import type { IndexEntry } from "@/lib/git-parse"
+import {
+  isShallowClone,
+  listTrackedFiles,
+  readBlobSizes,
+  readBlobs,
+  readHistory,
+  type Commit,
+} from "@/lib/repo"
 
 /** Files larger than this are linked, never inlined. */
 export const MAX_INLINE_BYTES = 200 * 1024
@@ -135,25 +142,46 @@ function buildContent(): Content {
   const commits = readHistory().filter((commit) => !isExcludedCommit(commit))
   const histories = collectFileHistories(commits)
 
-  const snippetFiles = new Map<Language, string[]>()
-  const projectFiles = new Map<string, { language: Language; folder: string; files: string[] }>()
+  const snippetFiles = new Map<Language, IndexEntry[]>()
+  const projectFiles = new Map<string, { language: Language; folder: string; files: IndexEntry[] }>()
 
-  for (const filePath of listTrackedFiles()) {
-    const segments = filePath.split("/")
+  for (const entry of listTrackedFiles()) {
+    const segments = entry.path.split("/")
     if (segments.length < 2) continue
     const language = languageForFolder(segments[0])
     if (!language) continue
     if (segments.length === 2) {
       const list = snippetFiles.get(language) ?? []
-      list.push(filePath)
+      list.push(entry)
       snippetFiles.set(language, list)
     } else {
       const folder = `${segments[0]}/${segments[1]}`
       const project = projectFiles.get(folder) ?? { language, folder, files: [] }
-      project.files.push(filePath)
+      project.files.push(entry)
       projectFiles.set(folder, project)
     }
   }
+
+  // Read committed contents straight from git objects: sizes for every
+  // file, bytes only for files that may be inlined.
+  const published = [
+    ...[...snippetFiles.values()].flat(),
+    ...[...projectFiles.values()].flatMap((p) => p.files),
+  ]
+  const sizes = readBlobSizes([...new Set(published.map((entry) => entry.blob))])
+  const blobs = readBlobs([
+    ...new Set(
+      published
+        .filter(
+          (entry) =>
+            !BINARY_EXTENSIONS.has(extensionOf(path.posix.basename(entry.path))) &&
+            (sizes.get(entry.blob) ?? Infinity) <= MAX_INLINE_BYTES
+        )
+        .map((entry) => entry.blob)
+    ),
+  ])
+  const load = (entry: IndexEntry, relativePath: string, language: Language) =>
+    loadFile(entry, relativePath, language, histories, sizes.get(entry.blob), blobs.get(entry.blob))
 
   const skipped: Content["skipped"] = []
   const groups: LanguageGroup[] = []
@@ -161,9 +189,10 @@ function buildContent(): Content {
   for (const language of LANGUAGES) {
     const entries: Entry[] = []
 
-    for (const filePath of snippetFiles.get(language) ?? []) {
+    for (const indexEntry of snippetFiles.get(language) ?? []) {
+      const filePath = indexEntry.path
       const name = path.posix.basename(filePath)
-      const file = loadFile(filePath, name, language, histories)
+      const file = load(indexEntry, name, language)
       if (file.skipped) skipped.push({ path: filePath, reason: file.skipped })
       entries.push({
         kind: "snippet",
@@ -180,10 +209,10 @@ function buildContent(): Content {
     for (const project of projectFiles.values()) {
       if (project.language !== language) continue
       const folderName = path.posix.basename(project.folder)
-      const files = project.files.map((filePath) => {
-        const relativePath = filePath.slice(project.folder.length + 1)
-        const file = loadFile(filePath, relativePath, language, histories)
-        if (file.skipped) skipped.push({ path: filePath, reason: file.skipped })
+      const files = project.files.map((indexEntry) => {
+        const relativePath = indexEntry.path.slice(project.folder.length + 1)
+        const file = load(indexEntry, relativePath, language)
+        if (file.skipped) skipped.push({ path: indexEntry.path, reason: file.skipped })
         return file
       })
       files.sort(compareProjectFiles)
@@ -267,11 +296,14 @@ function assertUnique(items: { key: string; path: string }[], scope: string): vo
 }
 
 function loadFile(
-  filePath: string,
+  entry: IndexEntry,
   relativePath: string,
   language: Language,
-  histories: Map<string, FileHistory>
+  histories: Map<string, FileHistory>,
+  size: number | undefined,
+  contents: Buffer | undefined
 ): SourceFile {
+  const filePath = entry.path
   const name = path.posix.basename(filePath)
   const extension = extensionOf(name)
   const base: Omit<SourceFile, "bytes" | "lines"> = {
@@ -284,27 +316,21 @@ function loadFile(
     history: histories.get(filePath) ?? { authors: [] },
   }
 
-  let buffer: Buffer
-  try {
-    buffer = readFileSync(path.join(REPO_ROOT, filePath))
-  } catch {
-    // Listed by git but missing on disk (e.g. a sparse checkout).
+  if (size === undefined) {
+    // In the index but its object is missing (e.g. a partial clone).
     return { ...base, bytes: 0, lines: 0, skipped: "unreadable" }
   }
+  if (BINARY_EXTENSIONS.has(extension)) return { ...base, bytes: size, lines: 0, skipped: "binary" }
+  if (size > MAX_INLINE_BYTES) return { ...base, bytes: size, lines: 0, skipped: "too-large" }
+  if (!contents) return { ...base, bytes: size, lines: 0, skipped: "unreadable" }
+  if (contents.subarray(0, 8192).includes(0)) return { ...base, bytes: size, lines: 0, skipped: "binary" }
 
-  if (BINARY_EXTENSIONS.has(extension) || buffer.subarray(0, 8192).includes(0)) {
-    return { ...base, bytes: buffer.length, lines: 0, skipped: "binary" }
-  }
-  if (buffer.length > MAX_INLINE_BYTES) {
-    return { ...base, bytes: buffer.length, lines: 0, skipped: "too-large" }
-  }
-
-  const code = buffer
+  const code = contents
     .toString("utf8")
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
     .replace(/\n+$/, "")
-  return { ...base, bytes: buffer.length, code, lines: code === "" ? 0 : code.split("\n").length }
+  return { ...base, bytes: size, code, lines: code === "" ? 0 : code.split("\n").length }
 }
 
 /** Shallow files first, then alphabetical, with entry points (index/main/README) on top of each level. */

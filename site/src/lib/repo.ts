@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import path from "node:path"
 
+import { parseBatch, parseBatchCheck, parseLsFilesStage, type IndexEntry } from "@/lib/git-parse"
 import { encodePath } from "@/lib/names"
 
 export const REPO = {
@@ -48,12 +49,30 @@ function git(args: string[], cwd: string = REPO_ROOT): string {
   })
 }
 
-/** All tracked files, as repository-relative POSIX paths, sorted. */
-export function listTrackedFiles(): string[] {
-  return git(["ls-files", "-z"])
-    .split("\0")
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, "en"))
+function gitBuffer(args: string[], input: string): Buffer {
+  return execFileSync("git", args, { cwd: REPO_ROOT, input, maxBuffer: 256 * 1024 * 1024 })
+}
+
+/**
+ * Tracked regular files, sorted by path. Symlinks and submodules are
+ * excluded (see `parseLsFilesStage`), and contents are later read from
+ * git objects rather than the working tree, so the build only ever
+ * publishes committed file contents.
+ */
+export function listTrackedFiles(): IndexEntry[] {
+  return parseLsFilesStage(git(["ls-files", "-s", "-z"])).sort((a, b) => a.path.localeCompare(b.path, "en"))
+}
+
+/** Sizes in bytes of the given blobs, from one `git cat-file --batch-check`. */
+export function readBlobSizes(blobs: string[]): Map<string, number> {
+  if (blobs.length === 0) return new Map()
+  return parseBatchCheck(gitBuffer(["cat-file", "--batch-check"], `${blobs.join("\n")}\n`).toString("utf8"))
+}
+
+/** Contents of the given blobs, from one `git cat-file --batch`. */
+export function readBlobs(blobs: string[]): Map<string, Buffer> {
+  if (blobs.length === 0) return new Map()
+  return parseBatch(gitBuffer(["cat-file", "--batch"], `${blobs.join("\n")}\n`))
 }
 
 export interface Commit {
