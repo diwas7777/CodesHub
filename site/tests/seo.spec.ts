@@ -232,3 +232,16 @@ test.describe("llms.txt", () => {
     ).toHaveAttribute("href", "/llms.txt")
   })
 })
+
+test("the sitemap gives snippet and project pages a lastmod from git", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap-0.xml")).text()
+  const entry = (path: string) =>
+    new RegExp(`<url><loc>${SITE}${path}</loc>(?:<lastmod>([^<]+)</lastmod>)?</url>`)
+  await page.goto("/python/math/matrix-py/")
+  const modified = await page.locator('meta[property="article:modified_time"]').getAttribute("content")
+  expect(modified).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  expect(entry("/python/math/matrix-py/").exec(sitemap)?.[1]).toBe(modified)
+  expect(entry("/javascript/apps/calculator/").exec(sitemap)?.[1]).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  expect(entry("/python/math/").exec(sitemap)).not.toBeNull()
+  expect(entry("/python/math/").exec(sitemap)?.[1]).toBeUndefined()
+})

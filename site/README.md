@@ -33,7 +33,7 @@ pnpm preview      # serves dist/ on http://localhost:4321
 | `pnpm lint`         | ESLint: TypeScript, Astro, React hooks and jsx-a11y rules   |
 | `pnpm check`        | `astro check`: type-checks `.astro`, `.ts` and `.tsx` files |
 | `pnpm test:unit`    | `node --test` for the pure helpers in `src/lib/*.test.ts`   |
-| `pnpm test:build`   | `node --test` checks of the JSON-LD in every built page     |
+| `pnpm test:build`   | `node --test` checks of the JSON-LD and sitemap in `dist/`  |
 | `pnpm test:e2e`     | Playwright smoke suite with axe accessibility checks        |
 | `pnpm test`         | Unit tests, build output tests, then end-to-end tests       |
 
@@ -56,7 +56,7 @@ The suite covers:
 - the 404 page, the sitemap and the search index;
 - `/stats.json` against the home page counts, snippet summaries and the meta descriptions of language and topic pages;
 - `/llms.txt`, `/llms-full.txt` and the links to them;
-- the JSON-LD of each page type;
+- the JSON-LD of each page type and the sitemap's `lastmod`;
 - the mobile navigation sheet.
 
 Every page check fails on any **serious** or **critical** axe violation. Tests never hard-code how many files a folder holds. They count them with `git ls-files`, so new snippets don't break them.
@@ -115,7 +115,8 @@ The site injects raw HTML in three places. One is Shiki's output, which escapes 
   - language, topic and language+topic pages, and the topic index, have a `CollectionPage` whose `ItemList` holds the listed pages in page order;
   - snippet and project pages have a `SoftwareSourceCode` with the language, the repository, the GPL-2.0 license, git dates, the contributors the page names and the pages that list it. Its `codeSampleType` is `code snippet` for a snippet and `full solution` for a project.
 - **llms.txt.** [`/llms.txt`](src/pages/llms.txt.ts) follows the [llms.txt convention](https://llmstxt.org): a summary of the site, how its URLs are organized, then every topic, language, snippet and project page as one Markdown link with a one-line description. Snippets with a summary use it. [`/llms-full.txt`](src/pages/llms-full.txt.ts) has the source of every snippet under a heading with its path, about 360 KB today. Projects are left out of it. `robots.txt` and the footer link to `/llms.txt`.
-- **Checks.** `pnpm test:build` parses every JSON-LD block in `dist/`. It checks the context, the types and properties, the required fields, that breadcrumbs match the visible trail and that every listed URL is a built page.
+- **Sitemap.** `@astrojs/sitemap` lists every page. Snippet and project pages carry `article:published_time` and `article:modified_time` from git, and the sitemap's `serialize` hook in [`astro.config.mjs`](astro.config.mjs) copies the modified time into `lastmod`. Bot commits don't count, so the same commit always builds the same sitemap. Listing pages have no `lastmod`.
+- **Checks.** `pnpm test:build` parses every JSON-LD block in `dist/`. It checks the context, the types and properties, the required fields, that breadcrumbs match the visible trail and that every listed URL is a built page. It also checks that every snippet and project in the sitemap has the `lastmod` its page shows.
 
 ## Adding a language
 

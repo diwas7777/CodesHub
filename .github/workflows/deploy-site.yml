@@ -100,7 +100,7 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Build output tests (structured data)
+      - name: Build output tests (structured data and sitemap)
         run: pnpm test:build
 
       - name: Install Playwright browser
