@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   GitPullRequestIcon,
   HeartHandshakeIcon,
+  LayoutGridIcon,
   SparklesIcon,
 } from "lucide-react"
 
@@ -17,7 +18,7 @@ import { formatDate, plural } from "@/lib/format"
 import { REPO, github } from "@/lib/repo"
 import { cn } from "@/lib/utils"
 
-const { groups, stats, recent } = getContent()
+const { groups, topics, stats, recent } = getContent()
 
 const statItems = [
   { label: "Languages", value: stats.languages },
@@ -39,11 +40,12 @@ const statItems = [
         <ArrowRightIcon className="size-3.5" aria-hidden="true" />
       </a>
       <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
-        Learn from real code, one snippet at a time.
+        Code snippets and small projects for students
       </h1>
       <p class="mt-5 max-w-2xl text-base text-balance text-muted-foreground sm:text-lg">
         {plural(stats.snippets, "snippet")} and {plural(stats.projects, "project")} in {stats.languages}{" "}
-        languages: algorithms, data structures, patterns and small apps, written by students for students.
+        languages, grouped into {stats.topics} topics. Students wrote them and added them through pull
+        requests.
       </p>
       <div class="mt-8 w-full max-w-xl">
         <SearchTrigger variant="hero" placeholder="Search snippets and projects…" />
@@ -52,6 +54,10 @@ const statItems = [
         <a href="#languages" class={buttonVariants({ variant: "default", size: "lg" })}>
           Browse languages
           <ArrowRightIcon aria-hidden="true" />
+        </a>
+        <a href="/topics/" class={buttonVariants({ variant: "outline", size: "lg" })}>
+          <LayoutGridIcon aria-hidden="true" />
+          Browse topics
         </a>
         <a href={github.contributing} class={buttonVariants({ variant: "outline", size: "lg" })}>
           <GitPullRequestIcon aria-hidden="true" />
@@ -90,7 +96,7 @@ const statItems = [
         <h2 id="languages-heading" class="text-2xl font-semibold tracking-tight">
           Languages
         </h2>
-        <p class="text-muted-foreground">Pick a language to browse every snippet and project in it.</p>
+        <p class="text-muted-foreground">Each language page lists its snippets and projects by topic.</p>
       </div>
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {groups.map(({ language, snippetCount, projectCount }) => (
@@ -117,6 +123,41 @@ const statItems = [
       </ul>
     </section>
 
+    <section id="topics" aria-labelledby="topics-heading" class="flex flex-col gap-6">
+      <div class="flex items-end justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 id="topics-heading" class="text-2xl font-semibold tracking-tight">
+            Browse by topic
+          </h2>
+          <p class="text-muted-foreground">Each topic page lists its code from every language.</p>
+        </div>
+        <a href="/topics/" class="shrink-0 text-sm font-medium underline-offset-4 hover:underline">
+          All topics
+        </a>
+      </div>
+      <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {topics.map(({ topic, entries, languages }) => (
+          <li>
+            <a
+              href={`/topics/${topic.slug}/`}
+              class="group flex h-full items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 transition-colors hover:border-foreground/20 hover:bg-muted/40"
+            >
+              <span class="flex min-w-0 flex-col">
+                <span class="truncate font-medium">{topic.name}</span>
+                <span class="text-sm text-muted-foreground">
+                  {plural(entries.length, "item")} · {plural(languages.length, "language")}
+                </span>
+              </span>
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <div class="grid gap-12 lg:grid-cols-5">
       <section aria-labelledby="recent-heading" class="flex flex-col gap-6 lg:col-span-3">
         <div class="flex items-end justify-between gap-4">
@@ -124,7 +165,7 @@ const statItems = [
             <h2 id="recent-heading" class="text-2xl font-semibold tracking-tight">
               Recently added
             </h2>
-            <p class="text-muted-foreground">The latest contributions from the community.</p>
+            <p class="text-muted-foreground">The six newest commits that changed a snippet or project.</p>
           </div>
           <a
             href={`${REPO.url}/commits/${REPO.branch}`}
@@ -175,7 +216,9 @@ const statItems = [
           <h2 id="contribute-heading" class="text-2xl font-semibold tracking-tight">
             Contribute
           </h2>
-          <p class="text-muted-foreground">CodesHub grows one pull request at a time. Yours is welcome.</p>
+          <p class="text-muted-foreground">
+            Anyone can add a snippet. Automated checks explain any problem before a maintainer reviews it.
+          </p>
         </div>
         <div class="flex flex-col gap-5 rounded-xl border bg-card p-6">
           <ol class="flex flex-col gap-4 text-sm">
@@ -183,7 +226,10 @@ const statItems = [
               <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
                 1
               </span>
-              <span>Fork the repository and add your file to the matching language folder.</span>
+              <span>
+                Fork the repository and add your file to a topic folder inside its language folder, such as{" "}
+                <code class="rounded bg-muted px-1 py-0.5 font-mono text-xs">Python/sorting/</code>.
+              </span>
             </li>
             <li class="flex gap-3">
               <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
@@ -195,7 +241,7 @@ const statItems = [
               <span class="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
                 3
               </span>
-              <span>Open a pull request. Once merged, it appears here automatically.</span>
+              <span>Open a pull request. The site lists your file after a maintainer merges it.</span>
             </li>
           </ol>
           <div class="flex flex-wrap gap-2">

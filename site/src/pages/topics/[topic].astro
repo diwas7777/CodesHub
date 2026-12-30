@@ -1,0 +1,84 @@
+---
+import type { GetStaticPaths } from "astro"
+import { ArrowRightIcon } from "lucide-react"
+
+import Breadcrumbs from "@/components/Breadcrumbs.astro"
+import EntryList from "@/components/EntryList.astro"
+import LanguageIcon from "@/components/LanguageIcon.astro"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { countSummary, getContent, type TopicGroup } from "@/lib/content"
+import { plural } from "@/lib/format"
+
+export const getStaticPaths = (() =>
+  getContent().topics.map((group) => ({
+    params: { topic: group.topic.slug },
+    props: { group },
+  }))) satisfies GetStaticPaths
+
+interface Props {
+  group: TopicGroup
+}
+
+const { group } = Astro.props
+const { topic, languages } = group
+const summary = `${countSummary(group)} in ${plural(languages.length, "language")}`
+---
+
+<BaseLayout title={topic.name} description={`${summary}. ${topic.description}`} activeNav="topics">
+  <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <Breadcrumbs items={[{ label: "Topics", href: "/topics/" }, { label: topic.name }]} />
+    <header class="flex flex-col gap-2">
+      <h1 class="text-3xl font-semibold tracking-tight">{topic.name}</h1>
+      <p class="max-w-3xl text-muted-foreground">{topic.description}</p>
+      <p class="text-sm text-muted-foreground">{summary}</p>
+    </header>
+    {languages.length > 1 && (
+      <nav aria-label={`Languages in ${topic.name}`}>
+        <ul class="flex flex-wrap gap-2">
+          {languages.map(({ language, entries }) => (
+            <li>
+              <a
+                href={`#language-${language.slug}`}
+                class="inline-flex h-8 items-center gap-2 rounded-full border bg-card px-3 text-sm transition-colors hover:bg-muted"
+              >
+                <LanguageIcon language={language} size="dot" />
+                {language.name}
+                <span class="font-mono text-xs text-muted-foreground tabular-nums">{entries.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    {languages.map(({ language, entries }) => (
+      <section
+        id={`language-${language.slug}`}
+        aria-labelledby={`language-${language.slug}-heading`}
+        class="flex scroll-mt-20 flex-col gap-3"
+        data-language={language.slug}
+      >
+        <div class="flex items-center justify-between gap-4">
+          <h2
+            id={`language-${language.slug}-heading`}
+            class="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
+          >
+            <LanguageIcon language={language} size="sm" />
+            {language.name}
+            <span class="text-sm font-normal text-muted-foreground tabular-nums">{entries.length}</span>
+          </h2>
+          <a
+            href={`/${language.slug}/${topic.slug}/`}
+            class="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Open
+            <span class="sr-only">
+              {topic.name} in {language.name}
+            </span>
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+        <EntryList entries={entries} label={`${topic.name} in ${language.name}`} />
+      </section>
+    ))}
+  </div>
+</BaseLayout>

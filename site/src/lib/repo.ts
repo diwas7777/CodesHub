@@ -64,6 +64,17 @@ export function listTrackedFiles(): IndexEntry[] {
   return parseLsFilesStage(git(["ls-files", "-s", "-z"])).sort((a, b) => a.path.localeCompare(b.path, "en"))
 }
 
+/**
+ * Contents of one tracked file as staged in the git index, the same
+ * version `listTrackedFiles` lists. Undefined when git doesn't track it
+ * as a regular file.
+ */
+export function readTrackedFile(filePath: string): string | undefined {
+  const [entry] = parseLsFilesStage(git(["ls-files", "-s", "-z", "--", filePath]))
+  if (!entry || entry.path !== filePath) return undefined
+  return readBlobs([entry.blob]).get(entry.blob)?.toString("utf8")
+}
+
 /** Sizes in bytes of the given blobs, from one `git cat-file --batch-check`. */
 export function readBlobSizes(blobs: string[]): Map<string, number> {
   if (blobs.length === 0) return new Map()
@@ -122,6 +133,8 @@ export const github = {
   history: (filePath: string) => `${REPO.url}/commits/${REPO.branch}/${encodePath(filePath)}`,
   newFile: (folderPath: string) => `${REPO.url}/new/${REPO.branch}/${encodePath(folderPath)}`,
   contributing: `${REPO.url}/blob/main/CONTRIBUTING.md`,
+  /** The guide's section on topic folders and file names. */
+  whereToPutFiles: `${REPO.url}/blob/main/CONTRIBUTING.md#2-where-to-put-your-file`,
   goodFirstIssues: `${REPO.url}/issues?q=${encodeURIComponent('is:issue is:open label:"good first issue"')}`,
   issues: `${REPO.url}/issues`,
   pulls: `${REPO.url}/pulls`,

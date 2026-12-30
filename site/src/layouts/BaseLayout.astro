@@ -12,6 +12,8 @@ interface Props {
   description?: string
   /** Slug of the language the page belongs to, for the active nav item. */
   activeLanguage?: string
+  /** Marks the header's Topics link as the current section. */
+  activeNav?: "topics"
   ogType?: "website" | "article"
   noindex?: boolean
 }
@@ -20,10 +22,11 @@ const {
   title,
   description = SITE.description,
   activeLanguage,
+  activeNav,
   ogType = "website",
   noindex = false,
 } = Astro.props
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Code snippets for learners`
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Code snippets and projects for students`
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
 ---
 
@@ -90,7 +93,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
       Skip to content
     </a>
     <div class="relative flex min-h-svh flex-col">
-      <SiteHeader activeLanguage={activeLanguage} />
+      <SiteHeader activeLanguage={activeLanguage} activeNav={activeNav} />
       <main id="main" tabindex="-1" class="flex-1 outline-none">
         <slot />
       </main>

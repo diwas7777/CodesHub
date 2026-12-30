@@ -5,7 +5,7 @@ import { getContent } from "@/lib/content"
 import type { SearchIndex } from "@/lib/search"
 
 export const GET: APIRoute = () => {
-  const { groups } = getContent()
+  const { groups, topics } = getContent()
   const index: SearchIndex = {
     languages: groups.map(({ language, entries }) => ({
       name: language.name,
@@ -15,6 +15,11 @@ export const GET: APIRoute = () => {
       foreground: readableForeground(language.color),
       count: entries.length,
     })),
+    topics: topics.map(({ topic, entries }) => ({
+      name: topic.name,
+      slug: topic.slug,
+      count: entries.length,
+    })),
     entries: groups.flatMap(({ language, entries }) =>
       entries.map((entry) => ({
         title: entry.title,
@@ -22,6 +27,7 @@ export const GET: APIRoute = () => {
         url: entry.url,
         kind: entry.kind,
         language: language.slug,
+        topic: entry.topic.slug,
         ...(entry.kind === "project" ? { files: entry.files.map((file) => file.relativePath) } : {}),
       }))
     ),

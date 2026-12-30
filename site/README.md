@@ -1,8 +1,8 @@
 # CodesHub site
 
-The website at **https://codeshub.diwas.info.np**: a static, searchable browser for every snippet and project in this repository, with syntax-highlighted source, GitHub links, and per-file history.
+The website at **https://codeshub.diwas.info.np** is a static, searchable browser for every snippet and project in this repository. It shows syntax-highlighted source, GitHub links and per-file history, grouped by language and by topic.
 
-It is generated from the repository at build time and deployed to GitHub Pages by GitHub Actions. No generated data is committed.
+The build reads the repository and GitHub Actions deploys the result to GitHub Pages. No generated data is committed.
 
 **Stack:** [Astro](https://astro.build) (static output) · React islands · Tailwind CSS v4 · [shadcn/ui](https://ui.shadcn.com) on Radix primitives · cmdk · [Shiki](https://shiki.style) · Geist · Lucide.
 
@@ -16,7 +16,7 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-The site reads files from **git**, not from disk (see [How content is discovered](#how-content-is-discovered)). To preview a new or edited snippet, `git add` it first. Restart `pnpm dev` to pick up content changes.
+The site reads files from **git**, not from disk. [How content is discovered](#how-content-is-discovered) explains why. To preview a new or edited snippet, `git add` it first. Restart `pnpm dev` to pick up content changes.
 
 ## Build and preview
 
@@ -46,42 +46,52 @@ pnpm build && pnpm test:e2e
 The suite covers:
 
 - the home page in light and dark themes;
-- a language page and its filter;
-- snippet pages: links, copying, odd file names and extensionless files;
+- a language page: its topic sections, their order, the jump links and the filter;
+- a language's topic page, the topic index and a topic page;
+- snippet pages: breadcrumbs, links, copying and titles made from file names;
 - both project layouts;
-- the command palette: open with the keyboard, search, open a result, close with Escape and get focus back;
+- the command palette: open with the keyboard, search, find a topic, open a result, close with Escape and get focus back;
 - the theme toggle and its persistence;
 - the 404 page, the sitemap and the search index;
 - the mobile navigation sheet.
 
-Every page check fails on any **serious** or **critical** axe violation.
+Every page check fails on any **serious** or **critical** axe violation. Tests never hard-code how many files a folder holds. They count them with `git ls-files`, so new snippets don't break them.
 
 ## How content is discovered
 
 The content model is built once per build in [`src/lib/content.ts`](src/lib/content.ts):
 
-1. **Files.** `git ls-files -s` runs at the repository root (`site/..`). Only regular files are kept (modes `100644` and `100755`). Symlinks and submodules are ignored. Contents come from git objects through `git cat-file --batch`, never from the working tree. The site can therefore only publish committed contents, and a symlink can never leak a file from elsewhere on the machine.
-2. **Languages.** Only top-level folders listed in [`src/languages.ts`](src/languages.ts) are published. Every other folder (`bash/`, `guide/`, `postfix/`, `sieve/`, …) is ignored.
-3. **Snippets and projects.**
-   - A file directly inside a language folder is a **snippet**, e.g. `Python/matrix.py` → `/python/matrix-py/`.
-   - Each subfolder of a language folder is a **project**, with all files below it, e.g. `Javascript/snake game project/` → `/javascript/snake-game-project/`.
+1. **Files.** `git ls-files -s` runs at the repository root, `site/..`. Only regular files are kept, with modes `100644` and `100755`. Symlinks and submodules are ignored. Contents come from git objects through `git cat-file --batch`, never from the working tree. The site can therefore only publish committed contents, and a symlink can never leak a file from elsewhere on the machine.
+2. **Languages.** Only top-level folders listed in [`src/languages.ts`](src/languages.ts) are published. Every other folder, such as `bash/` or `guide/`, is ignored.
+3. **Topics.** [`.github/topics.json`](../.github/topics.json) lists the topics in display order, each with a `slug`, a `name` and a `description`. The PR checker reads the same file. The site reads it from git like everything else, and the build stops with a clear message if the file is missing or malformed.
+4. **Snippets and projects.** [`placeFile`](src/lib/topics.ts) decides where each file belongs:
+   - A file directly inside a topic folder is a **snippet**. `Python/sorting/merge_sort.py` becomes `/python/sorting/merge-sort-py/`.
+   - Each subfolder of a topic folder is a **project** with all the files below it. `Javascript/games/snake_game_project/` becomes `/javascript/games/snake-game-project/`.
+   - Anything else goes to the **Other** topic with the same rules one level up. A file directly in a language folder is a snippet, and any folder that isn't a known topic is a project. The build never fails because of an unknown topic folder. The PR checker stops new files like that, so Other is normally empty. An empty topic gets no pages.
    - Projects with up to six files get tabs. Larger ones get a file sidebar.
-4. **Titles and URLs.**
-   - Titles come from the file or folder name: underscores, hyphens and camelCase become words, e.g. `tree_preOrderTrav.c` → "Tree Pre Order Trav". The original path is always shown next to the title.
-   - The slug is the name, lower-cased, with every run of other characters turned into a hyphen. The extension is kept, so `full pyramid` and `Full_Pyramid.c` stay distinct. `++` becomes `pp` and `#` becomes `sharp`.
-   - If two paths in a language map to the same URL, **the build fails** with a message naming both. Rename one of them.
-5. **Highlighting.**
+5. **Titles and URLs.**
+   - Titles come from the file or folder name. Underscores, hyphens and camelCase become words, so `tree_preOrderTrav.c` becomes "Tree Pre Order Trav". The original path is always shown next to the title.
+   - The slug is the name, lower-cased, with every run of other characters turned into a hyphen. The extension is kept, so `full_pyramid` and `full_pyramid.c` stay distinct. `++` becomes `pp` and `#` becomes `sharp`.
+   - If two paths in the same language and topic map to the same URL, **the build fails** with a message naming both. Rename one of them.
+6. **Pages.**
+   - `/<language>/` lists a language's entries in one section per topic, in `topics.json` order, with jump links and a filter.
+   - `/<language>/<topic>/` lists one topic in one language.
+   - `/<language>/<topic>/<slug>/` shows a snippet or project. Its breadcrumbs read Home, language, topic, title.
+   - `/topics/` lists every topic that has code, with counts. `/topics/<topic>/` lists that topic's entries grouped by language.
+   - `/search-index.json` feeds the command palette. Each entry carries its topic, and the palette lists topics too.
+7. **Highlighting.**
    - Shiki highlights each file at build time, with GitHub light and dark themes.
-   - The grammar comes from the extension, matched case-insensitively, so `.c++` and `.Java` work.
+   - The grammar comes from the extension, matched case-insensitively.
    - Files without an extension use their language folder's grammar.
-   - Supporting files (CSS, JSON, YAML, Markdown, …) use the shared table in `languages.ts`.
-6. **Binary and large files.** Images, audio, archives, files containing NUL bytes and files over 200 KB are never inlined. Each one gets a card with a **View on GitHub** link.
-7. **Metadata.**
-   - Last-updated dates, per-file contributors, the contributor count and "Recently added" come from a single `git log --no-merges --name-only` pass.
+   - Supporting files such as CSS, JSON, YAML and Markdown use the shared table in `languages.ts`.
+8. **Binary and large files.** Images, audio, archives, files containing NUL bytes and files over 200 KB are never inlined. Each one gets a card with a **View on GitHub** link.
+9. **Metadata.**
+   - Last-updated dates, per-file contributors, the contributor count and "Recently added" come from a single `git log --no-merges --name-status -M` pass.
+   - Renames are followed back through history, so a file keeps its dates and contributors after it moves to another folder. A commit that only moves a file, without changing it, doesn't count as an update. [`followRenames`](src/lib/history.ts) has the details.
    - Commits by `github-actions[bot]` and commits whose subject contains `[skip ci]` are excluded. Other `[bot]` authors are not counted as contributors.
    - Identities that share a name, an email or a GitHub login are counted once.
    - Nothing depends on file modification times or the current time, so the same commit always builds the same site.
-   - This needs full history: CI checks out with `fetch-depth: 0`. A shallow clone fails the build in CI and prints a warning locally.
+   - This needs full history, so CI checks out with `fetch-depth: 0`. A shallow clone fails the build in CI and prints a warning locally.
 
 The site's only raw HTML injection is Shiki's output, which escapes the source it tokenises. Commit messages, names and paths are always rendered as text.
 
@@ -96,7 +106,7 @@ The site's only raw HTML injection is Shiki's output, which escapes the source i
      slug: "kotlin",             // URL segment: /kotlin/
      label: "Kt",                // text on the language tile
      color: "#a97bff",           // tile colour; text colour is picked for contrast
-     extensions: { kt: "kotlin", kts: "kotlin" }, // extension → Shiki grammar
+     extensions: { kt: "kotlin", kts: "kotlin" }, // extension to Shiki grammar
      fallback: "kotlin",         // grammar for files without an extension
    },
    ```
@@ -104,7 +114,12 @@ The site's only raw HTML injection is Shiki's output, which escapes the source i
    Grammars must be Shiki [bundled languages](https://shiki.style/languages). TypeScript checks this.
 
 2. Add the folder (`"Kotlin/**"`) to both `paths` lists in [`.github/workflows/deploy-site.yml`](../.github/workflows/deploy-site.yml), so changes to it redeploy the site.
-3. Run `pnpm build && pnpm test:e2e`. The home-page test counts language cards, so update that number too.
+3. Add the folder to `LANG_FOLDERS` in [`.github/scripts/check_pr.py`](../.github/scripts/check_pr.py), so the PR checker accepts files in it.
+4. Run `pnpm build && pnpm test:e2e`. The home-page test counts language cards, so update that number too.
+
+## Adding or changing a topic
+
+Edit [`.github/topics.json`](../.github/topics.json). The order of the array is the order on every page. A slug must be lowercase letters, digits and single hyphens, and `other` is reserved. The site and the PR checker pick up the change with no code edits. Moving files into a new topic folder is a separate change: use `git mv` so their history follows them.
 
 ## Interactivity and JavaScript
 
@@ -120,11 +135,11 @@ Pages are static HTML. The interactive parts are small React islands built from 
 
 `client:intent` is a small custom directive in [`src/directives/intent.ts`](src/directives/intent.ts):
 
-- It hydrates an island when the pointer moves over it, when focus enters it, or when it is tapped.
+- It hydrates an island when the pointer moves over it, when focus enters it, or when someone taps it.
 - A click that lands before hydration finishes is replayed afterwards.
 - The `"search"` variant also responds to the keyboard shortcuts and to every `[data-search-trigger]` button.
 
-So home, snippet and project pages ship **no framework JavaScript on load**: only about 3 KB of gzipped inline scripts for the theme and Astro's island loader. React, Radix and cmdk load the first time someone uses a control.
+So home, topic, snippet and project pages ship **no framework JavaScript on load**. They only have about 3 KB of gzipped inline scripts for the theme and Astro's island loader. React, Radix and cmdk load the first time someone uses a control. Language pages also hydrate the filter when the browser is idle.
 
 Project tabs are a few lines of plain JavaScript in [`ProjectTabs.astro`](src/components/ProjectTabs.astro). They follow the WAI-ARIA tabs pattern. Without JavaScript, the files are listed one after another.
 
@@ -138,12 +153,12 @@ site/
 ├── public/                 # CNAME, favicon, robots.txt (copied as-is)
 ├── src/
 │   ├── languages.ts        # the language allowlist
-│   ├── lib/                # content model, git access, highlighting, helpers (+ unit tests)
+│   ├── lib/                # content model, topics, git access and history, highlighting, unit tests
 │   ├── directives/         # client:intent
 │   ├── layouts/            # BaseLayout: head, SEO, theme script, header, footer
 │   ├── components/         # Astro components; islands/ holds the React islands
 │   │   └── ui/             # shadcn/ui components (generated by the shadcn CLI)
-│   ├── pages/              # /, /[lang]/, /[lang]/[slug]/, 404, search-index.json
+│   ├── pages/              # /, /[lang]/, /[lang]/[topic]/, /[lang]/[topic]/[slug]/, /topics/, 404, search index
 │   └── styles/global.css   # Tailwind, theme tokens, code-block styles
 └── tests/                  # Playwright + axe smoke tests
 ```
@@ -154,14 +169,14 @@ To add a shadcn/ui component, run `pnpm dlx shadcn@latest add <component>` from 
 
 [`.github/workflows/deploy-site.yml`](../.github/workflows/deploy-site.yml) runs:
 
-- **on pull requests** that touch a language folder, `site/` or the workflow. It runs formatting, lint, `astro check`, unit tests, the build and the Playwright suite, with a read-only token. A broken site cannot merge.
-- **on pushes to `main`** (same paths) and **on demand**. It runs the same checks, then deploys `site/dist` with `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages`. Only the deploy job has `pages: write` and `id-token: write`.
+- **On pull requests** that touch a language folder, `.github/topics.json`, `site/` or the workflow. It runs formatting, lint, `astro check`, unit tests, the build and the Playwright suite, with a read-only token. A broken site cannot merge.
+- **On pushes to `main`** that touch the same paths, and **on demand**. It runs the same checks, then deploys `site/dist` with `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages`. Only the deploy job has `pages: write` and `id-token: write`.
 
-The custom domain comes from [`public/CNAME`](public/CNAME) (`codeshub.diwas.info.np`). DNS does not change.
+The custom domain, `codeshub.diwas.info.np`, comes from [`public/CNAME`](public/CNAME). DNS does not change.
 
 ### One manual step when this merges
 
-In the repository's **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+In the repository's settings, open **Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 
 Until then, Pages keeps serving the last build of the old `docs/` site. Its branch builds will fail now that `docs/` is gone, and so will this workflow's deploy job.
 
@@ -169,6 +184,8 @@ After switching, run the **Site** workflow once from the Actions tab, or push an
 
 ## Troubleshooting
 
-- **`URL collision in /python/: "Python/a b.py" and "Python/a_b.py" both become "a-b-py"`.** Rename one of the files.
+- **`URL collision in /python/sorting/: "Python/sorting/a-b.py" and "Python/sorting/a_b.py" both become "a-b-py"`.** Rename one of the files.
+- **`.github/topics.json: ...`.** The topic list is missing or malformed. The message names the problem.
+- **A snippet shows up under Other.** It is not inside a topic folder listed in `topics.json`. Move it with `git mv` into `<Language>/<topic>/`.
 - **`The repository is a shallow clone…`.** Run `git fetch --unshallow`, or use `fetch-depth: 0` in CI.
 - **A new file doesn't appear locally.** `git add` it. The site only sees files git tracks.

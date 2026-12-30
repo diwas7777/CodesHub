@@ -8,24 +8,33 @@ export interface SearchLanguage {
   count: number
 }
 
+export interface SearchTopic {
+  name: string
+  slug: string
+  count: number
+}
+
 export interface SearchEntry {
   title: string
   path: string
   url: string
   kind: "snippet" | "project"
   language: string
+  /** Topic slug. */
+  topic: string
   /** File paths inside a project, so searching for a file name finds its project. */
   files?: string[]
 }
 
 export interface SearchIndex {
   languages: SearchLanguage[]
+  topics: SearchTopic[]
   entries: SearchEntry[]
 }
 
 /**
- * Every search term must appear in the entry (title, language, path or
- * project file names). Matches at the start of the title, then at word
+ * Every search term must appear in the entry (title, language, topic,
+ * path or project file names). Matches at the start of the title, then at word
  * starts, rank highest. Stricter than cmdk's default fuzzy matching,
  * which finds "sort" in "amstrong".
  */

@@ -3,12 +3,12 @@ import type { GetStaticPaths } from "astro"
 import { ExternalLinkIcon, FilePlusIcon } from "lucide-react"
 
 import Breadcrumbs from "@/components/Breadcrumbs.astro"
-import LanguageFilter, { type FilterItem } from "@/components/islands/LanguageFilter"
+import LanguageFilter, { type FilterSection } from "@/components/islands/LanguageFilter"
 import LanguageIcon from "@/components/LanguageIcon.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
-import { getContent, type LanguageGroup } from "@/lib/content"
-import { formatDate, plural } from "@/lib/format"
+import { countSummary, entryDetail, getContent, type LanguageGroup } from "@/lib/content"
+import { formatDate } from "@/lib/format"
 import { github } from "@/lib/repo"
 
 export const getStaticPaths = (() =>
@@ -22,34 +22,29 @@ interface Props {
 }
 
 const { group } = Astro.props
-const { language, entries, snippetCount, projectCount } = group
+const { language, sections } = group
 
-const items: FilterItem[] = entries.map((entry) => ({
-  title: entry.title,
-  path: entry.path,
-  url: entry.url,
-  kind: entry.kind,
-  detail:
-    entry.kind === "project"
-      ? plural(entry.files.length, "file")
-      : entry.file.skipped
-        ? "binary"
-        : plural(entry.file.lines, "line"),
-  updated: entry.history.updated ? formatDate(entry.history.updated) : undefined,
-  updatedIso: entry.history.updated,
+const filterSections: FilterSection[] = sections.map(({ topic, entries }) => ({
+  slug: topic.slug,
+  name: topic.name,
+  items: entries.map((entry) => ({
+    title: entry.title,
+    path: entry.path,
+    url: entry.url,
+    kind: entry.kind,
+    detail: entryDetail(entry),
+    updated: entry.history.updated ? formatDate(entry.history.updated) : undefined,
+    updatedIso: entry.history.updated,
+  })),
 }))
 
-const summary = [
-  plural(snippetCount, "snippet"),
-  projectCount > 0 ? plural(projectCount, "project") : undefined,
-]
-  .filter(Boolean)
-  .join(" and ")
+const summary = countSummary(group)
+const topicCount = sections.length
 ---
 
 <BaseLayout
   title={`${language.name} snippets`}
-  description={`Browse ${summary} written in ${language.name} on CodesHub, with syntax-highlighted source and links to GitHub.`}
+  description={`${summary} written in ${language.name}, grouped into ${topicCount} topics. Each page shows the source with syntax highlighting and links to GitHub.`}
   activeLanguage={language.slug}
 >
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -59,11 +54,13 @@ const summary = [
         <LanguageIcon language={language} size="lg" />
         <div class="flex flex-col gap-1">
           <h1 class="text-3xl font-semibold tracking-tight">{language.name}</h1>
-          <p class="text-muted-foreground">{summary}</p>
+          <p class="text-muted-foreground">
+            {summary} in {topicCount === 1 ? "1 topic" : `${topicCount} topics`}
+          </p>
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
-        <a href={github.newFile(language.folder)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+        <a href={github.whereToPutFiles} class={buttonVariants({ variant: "outline", size: "sm" })}>
           <FilePlusIcon aria-hidden="true" />
           Add a snippet
         </a>
@@ -73,6 +70,23 @@ const summary = [
         </a>
       </div>
     </header>
-    <LanguageFilter client:idle languageName={language.name} items={items} />
+    {sections.length > 1 && (
+      <nav aria-label={`Topics in ${language.name}`}>
+        <ul class="flex flex-wrap gap-2">
+          {sections.map(({ topic, entries }) => (
+            <li>
+              <a
+                href={`#topic-${topic.slug}`}
+                class="inline-flex h-8 items-center gap-2 rounded-full border bg-card px-3 text-sm transition-colors hover:bg-muted"
+              >
+                {topic.name}
+                <span class="font-mono text-xs text-muted-foreground tabular-nums">{entries.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <LanguageFilter client:idle languageName={language.name} sections={filterSections} />
   </div>
 </BaseLayout>

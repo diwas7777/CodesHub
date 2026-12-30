@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 
 export const getStaticPaths = (() =>
   getContent().entries.map((entry) => ({
-    params: { lang: entry.language.slug, slug: entry.slug },
+    params: { lang: entry.language.slug, topic: entry.topic.slug, slug: entry.slug },
     props: { entry },
   }))) satisfies GetStaticPaths
 
@@ -28,7 +28,7 @@ interface Props {
 const MAX_TABS = 6
 
 const { entry } = Astro.props
-const { language, history } = entry
+const { language, topic, history } = entry
 const { previous, next } = neighbours(entry)
 
 const files = entry.kind === "snippet" ? [entry.file] : entry.files
@@ -58,8 +58,8 @@ const fullWidthOnMobile = (index: number) =>
 const kindLabel = entry.kind === "project" ? `${language.name} project` : `${language.name} snippet`
 const description =
   entry.kind === "project"
-    ? `${entry.title}: a ${language.name} project with ${plural(entry.files.length, "file")} (${entry.path}) on CodesHub.`
-    : `${entry.title}: a ${plural(lines, "line")} ${language.name} snippet (${entry.path}) with syntax highlighting, on CodesHub.`
+    ? `${entry.title} is a ${language.name} project with ${plural(entry.files.length, "file")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+    : `${entry.title} is a ${language.name} snippet with ${plural(lines, "line")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
 ---
 
 <BaseLayout
@@ -74,7 +74,13 @@ const description =
       entry.kind === "project" && entry.files.length > MAX_TABS ? "max-w-7xl" : "max-w-5xl"
     )}
   >
-    <Breadcrumbs items={[{ label: language.name, href: `/${language.slug}/` }, { label: entry.title }]} />
+    <Breadcrumbs
+      items={[
+        { label: language.name, href: `/${language.slug}/` },
+        { label: topic.name, href: `/${language.slug}/${topic.slug}/` },
+        { label: entry.title },
+      ]}
+    />
 
     <header class="flex flex-col gap-5">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
