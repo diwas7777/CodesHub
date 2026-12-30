@@ -8,7 +8,7 @@
 
 # Sample Output:
 # [ [1,2,2],[ 5 ] ]
-]
+
 # In the solution I have taken a sample input. You can choose any input.
 class Solution:
   def combinationSum2(self, candidates, target):
