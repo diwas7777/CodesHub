@@ -9,8 +9,8 @@ import ProjectFiles from "@/components/ProjectFiles.astro"
 import ProjectTabs from "@/components/ProjectTabs.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
-import { getContent, neighbours, type Entry } from "@/lib/content"
-import { formatBytes, formatDate, formatPeople, plural } from "@/lib/format"
+import { entryDescription, getContent, neighbours, type Entry } from "@/lib/content"
+import { formatBytes, formatDate, formatPeople } from "@/lib/format"
 import { github } from "@/lib/repo"
 import { cn } from "@/lib/utils"
 
@@ -56,15 +56,12 @@ const fullWidthOnMobile = (index: number) =>
   index === contributorIndex || (otherFacts % 2 === 1 && index === otherFacts - 1)
 
 const kindLabel = entry.kind === "project" ? `${language.name} project` : `${language.name} snippet`
-const description =
-  entry.kind === "project"
-    ? `${entry.title} is a ${language.name} project with ${plural(entry.files.length, "file")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
-    : `${entry.title} is a ${language.name} snippet with ${plural(lines, "line")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+const summary = entry.kind === "snippet" ? entry.summary : undefined
 ---
 
 <BaseLayout
   title={`${entry.title} · ${kindLabel}`}
-  description={description}
+  description={entryDescription(entry)}
   activeLanguage={language.slug}
   ogType="article"
 >
@@ -88,6 +85,11 @@ const description =
           <LanguageLogo language={language} size="lg" class="mt-0.5" />
           <div class="flex min-w-0 flex-col gap-1.5">
             <h1 class="text-2xl font-semibold tracking-tight break-words sm:text-3xl">{entry.title}</h1>
+            {summary && (
+              <p class="max-w-2xl text-pretty text-muted-foreground" data-testid="snippet-summary">
+                {summary}
+              </p>
+            )}
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               <span>{kindLabel}</span>
               <span aria-hidden="true">·</span>

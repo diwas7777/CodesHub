@@ -31,6 +31,7 @@ import {
   readTrackedFile,
   type Commit,
 } from "@/lib/repo"
+import { extractSummary } from "@/lib/summary"
 import { OTHER_TOPIC, parseTopics, placeFile, type Topic } from "@/lib/topics"
 
 export type { Topic } from "@/lib/topics"
@@ -91,6 +92,8 @@ interface EntryBase {
 export interface Snippet extends EntryBase {
   kind: "snippet"
   file: SourceFile
+  /** What the code does, from the comment or docstring at the top of the file (see `summary.ts`). */
+  summary?: string
 }
 
 export interface Project extends EntryBase {
@@ -259,6 +262,7 @@ function buildContent(): Content {
         url: "",
         history: file.history,
         file,
+        summary: file.code === undefined ? undefined : extractSummary(file.code, file.grammar, file.name),
       })
     }
 
@@ -546,6 +550,24 @@ function recentCommits(commits: Commit[], entryForPath: Map<string, Entry>, limi
 export function entryDetail(entry: Entry): string {
   if (entry.kind === "project") return plural(entry.files.length, "file")
   return entry.file.skipped ? "binary" : plural(entry.file.lines, "line")
+}
+
+/**
+ * The meta description of a snippet or project page. A snippet with a
+ * summary gets the summary and a sentence that places it. Everything else
+ * gets a sentence built from its name, language, size and topic.
+ */
+export function entryDescription(entry: Entry): string {
+  const { language, topic } = entry
+  if (entry.kind === "project") {
+    return `${entry.title} is a ${language.name} project with ${plural(entry.files.length, "file")} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+  }
+  const lines = plural(entry.file.lines, "line")
+  if (!entry.summary) {
+    return `${entry.title} is a ${language.name} snippet with ${lines} in the ${topic.name} topic. Read the source of ${entry.path} with syntax highlighting.`
+  }
+  const context = `A ${language.name} snippet with ${lines} in the ${topic.name} topic.`
+  return entry.summary.length + context.length < 200 ? `${entry.summary} ${context}` : entry.summary
 }
 
 /** Summary such as "12 snippets and 2 projects". */
