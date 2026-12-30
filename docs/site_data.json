@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:52:27",
+  "last_updated": "2026-12-30 14:53:40",
   "languages": [
     {
       "name": "C",
@@ -39,6 +39,12 @@
           "name": "Merge_sortDoublyLinkedList.c",
           "size": 3050,
           "lines": 141,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "ShoppingList.c",
+          "size": 4839,
+          "lines": 140,
           "last_modified": "2026-12-30"
         },
         {
@@ -157,6 +163,7 @@
         "Encryption-Decryption.c",
         "Full_Pyramid.c",
         "Merge_sortDoublyLinkedList.c",
+        "ShoppingList.c",
         "Tree traverals",
         "VRC.c",
         "additon.c",
@@ -178,8 +185,8 @@
         "starpattern.c",
         "traingle"
       ],
-      "total_size": 36743,
-      "total_lines": 1596
+      "total_size": 41582,
+      "total_lines": 1736
     },
     {
       "name": "Cpp",
@@ -327,6 +334,12 @@
           "name": "STACK_reverseSentence.cpp",
           "size": 646,
           "lines": 31,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "ShoppingList.cpp",
+          "size": 3470,
+          "lines": 105,
           "last_modified": "2026-12-30"
         },
         {
@@ -585,6 +598,7 @@
         "Queue_using_linked_list.cpp",
         "Radix_sort.c++",
         "STACK_reverseSentence.cpp",
+        "ShoppingList.cpp",
         "TemperatureConverter.cpp",
         "TowerOfHanoi.cpp",
         "Travelling-salesman.cpp",
@@ -623,8 +637,8 @@
         "top_view_of_a_binary_tree.cpp",
         "trapRainWater.cpp"
       ],
-      "total_size": 87329,
-      "total_lines": 4202
+      "total_size": 90799,
+      "total_lines": 4307
     },
     {
       "name": "Csharp",
@@ -809,6 +823,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "ShoppingList.java",
+          "size": 4112,
+          "lines": 100,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "add_two_numbers.java",
           "size": 318,
           "lines": 15,
@@ -968,6 +988,7 @@
         "QuickSort_on_Singly_Linked_List.java",
         "RazorPay",
         "ReverseStringWordWise.java",
+        "ShoppingList.java",
         "add_two_numbers.java",
         "arrayList",
         "exchangeValues",
@@ -984,8 +1005,8 @@
         "spy number in java",
         "switchCase"
       ],
-      "total_size": 32086,
-      "total_lines": 1365
+      "total_size": 36198,
+      "total_lines": 1465
     },
     {
       "name": "Javascript",
@@ -1354,6 +1375,12 @@
           "name": "Rock_Paper_Scissors.py",
           "size": 789,
           "lines": 30,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "ShoppingList.py",
+          "size": 2345,
+          "lines": 74,
           "last_modified": "2026-12-30"
         },
         {
@@ -1820,6 +1847,7 @@
         "Queue_LinkedList.py",
         "RockPaperScissor.py",
         "Rock_Paper_Scissors.py",
+        "ShoppingList.py",
         "SnakeGame.py",
         "Stack_LiskedList.py",
         "String_Palindrome.py",
@@ -1891,8 +1919,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 129866,
-      "total_lines": 4332
+      "total_size": 132211,
+      "total_lines": 4406
     },
     {
       "name": "Rust",
@@ -2007,6 +2035,16 @@
   ],
   "commits": [
     {
+      "author": "JohnP",
+      "message": "Simple CLI Shopping List app in 4 langs(c,cpp,py,java) (#384)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Baghas Rizaluddin",
       "message": "Longest common prefix (#387)",
       "date": "2026-12-30"
@@ -2020,21 +2058,11 @@
       "author": "Andreas",
       "message": "Fix ValueError in \"Python/1's complement.py\" (#395)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Emmanuel Ferdman",
-      "message": "Fix duplicate light-curve method and restore download error handling (#377)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 267,
-    "total_lines": 13596
+    "total_files": 271,
+    "total_lines": 14015
   }
 }
