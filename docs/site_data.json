@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:19:07",
+  "last_updated": "2026-12-30 15:32:36",
   "languages": [
     {
       "name": "C",
@@ -1863,6 +1863,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "task_agent.py",
+          "size": 853,
+          "lines": 38,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "Main.py",
           "size": 966,
           "lines": 30,
@@ -1906,6 +1912,7 @@
         "Triangle Patter.py",
         "Valid Anagram.py",
         "YT_video_audio_downloader.py",
+        "agentic_ai",
         "area.py",
         "areaOfRectangle.py",
         "areaoftriangle.py",
@@ -1968,8 +1975,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 133623,
-      "total_lines": 4453
+      "total_size": 134476,
+      "total_lines": 4491
     },
     {
       "name": "Rust",
@@ -2084,6 +2091,16 @@
   ],
   "commits": [
     {
+      "author": "Vaibhav Ramachandra Kottari",
+      "message": "Adding agentic ai module (#361)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Asmita Roy",
       "message": "To-do List App (#365)",
       "date": "2026-12-30"
@@ -2097,21 +2114,11 @@
       "author": "Shafaqun Nisa",
       "message": "solving 3349 leetcode question in cpp (#366)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Syed Khan",
-      "message": "feat(cpp): add cash register example with greedy change + integer cents (#382)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 278,
-    "total_lines": 14559
+    "total_files": 279,
+    "total_lines": 14597
   }
 }
