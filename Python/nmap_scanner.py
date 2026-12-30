@@ -1,4 +1,6 @@
 #just a basic port scanner
+# Requires the python-nmap package (pip install python-nmap) and the nmap binary.
+# Named nmap_scanner.py (not nmap.py) so that `import nmap` loads python-nmap, not this file.
 import nmap
 import sys
 
