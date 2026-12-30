@@ -1,3 +1,5 @@
+# For education and authorised testing only; only run against systems you
+# own or have written permission to test.
 #just a basic port scanner
 # Requires the python-nmap package (pip install python-nmap) and the nmap binary.
 # Named nmap_scanner.py (not nmap.py) so that `import nmap` loads python-nmap, not this file.

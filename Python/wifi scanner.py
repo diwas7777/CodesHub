@@ -1,3 +1,6 @@
+# For education and authorised testing only; only run against systems you
+# own or have written permission to test.
+
 from scapy.all import *
 import os
 
