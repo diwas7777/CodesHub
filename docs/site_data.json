@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:59:02",
+  "last_updated": "2026-12-30 15:13:01",
   "languages": [
     {
       "name": "C",
@@ -578,6 +578,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "checkCashRegister.cpp",
+          "size": 3658,
+          "lines": 139,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "sjf.cpp",
           "size": 3815,
           "lines": 126,
@@ -590,6 +596,7 @@
         "BookAllocation.cpp",
         "CRC.cpp",
         "Caesar Cipher.cpp",
+        "CashRegister",
         "ChineseRemainderTheorem.cpp",
         "Count_divisible_pairs_in_an_array.cpp",
         "Counting_sort.cpp",
@@ -651,8 +658,8 @@
         "top_view_of_a_binary_tree.cpp",
         "trapRainWater.cpp"
       ],
-      "total_size": 93902,
-      "total_lines": 4406
+      "total_size": 97560,
+      "total_lines": 4545
     },
     {
       "name": "Csharp",
@@ -2063,6 +2070,16 @@
   ],
   "commits": [
     {
+      "author": "Syed Khan",
+      "message": "feat(cpp): add cash register example with greedy change + integer cents (#382)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Harshit Kumar Pandey",
       "message": "Implement Dijkstra's algorithm for shortest paths (#367)",
       "date": "2026-12-30"
@@ -2076,21 +2093,11 @@
       "author": "github-actions[bot]",
       "message": "docs: Update site_data.json [skip ci]",
       "date": "2026-12-30"
-    },
-    {
-      "author": "Dharmin Rajkotiya",
-      "message": "Add Selection Sort implementation (#383)",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 275,
-    "total_lines": 14221
+    "total_files": 276,
+    "total_lines": 14360
   }
 }
