@@ -1,12 +1,3 @@
-# import streamlit as st
-
-# st.title("🌱 Growth Mindset Goal Tracker")
-# st.write("Welcome to the Growth Mindset Goal Tracker! Let's get started.")
-
-# goal = st.text_input("What’s one goal you want to achieve today?")
-# if goal:
-#     st.write(f"Great! Your goal is: **{goal}**. Keep working on it!")
-
 import streamlit as st
 import random
 

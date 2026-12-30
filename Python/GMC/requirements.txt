@@ -1,3 +1,2 @@
 streamlit==1.42.2
-
-Run : command "streamlit run app.py"
+# Run with: streamlit run app.py
