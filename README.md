@@ -1,88 +1,59 @@
-
 # CodesHub
 
-<div align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=50&pause=1000&multiline=true&width=250&height=80&lines=CodesHub" />
-  <p><i>This open source project is made to help students find codes in different languages easily for every use case.</i></p>
-  <img src="https://img.shields.io/badge/hacktoberfest-2025-blueviolet" alt="Hacktober Badge"/>
-  <img src="https://img.shields.io/static/v1?label=%F0%9F%8C%9F&message=If%20Useful&style=flat&color=BC4E99" alt="Star Badge"/>
-  <a href="https://github.com/diwas7777/CodesHub" ><img src="https://img.shields.io/badge/Contributions-welcome-violet.svg?style=flat&logo=git" alt="Contributions" /></a>
-  <a href="https://github.com/diwas7777/CodesHub/pulls"><img src="https://img.shields.io/github/issues-pr/diwas7777/CodesHub" alt="Pull Requests Badge"/></a>
-  <br>
-  <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/diwas7777/CodesHub">
-  <img src="https://img.shields.io/github/issues/diwas7777/CodesHub" alt="issues Badge"/>
-  <img alt="GitHub forks" src="https://img.shields.io/github/forks/diwas7777/CodesHub">
-  <img alt="GitHub stars" src="https://img.shields.io/github/stars/diwas7777/CodesHub">
-</div>
+About 270 code snippets and small projects written by students, in 11 languages and 17 topics.
 
-## Project Description
+Read and search all of it at **[codeshub.diwas.info.np](https://codeshub.diwas.info.np)**.
 
-Welcome to **CodesHub**! This repository is a diverse collection of code examples in various programming languages, designed for learning, exploration, and inspiration. Whether you're a beginner looking to understand basic concepts or an experienced developer seeking examples of algorithms, data structures, or small projects, CodesHub is a valuable resource.
+[![License: GPL-2.0](https://img.shields.io/github/license/diwas7777/CodesHub)](LICENSE)
+[![Contributors](https://img.shields.io/github/contributors/diwas7777/CodesHub)](https://github.com/diwas7777/CodesHub/graphs/contributors)
+[![Good first issues](https://img.shields.io/github/issues/diwas7777/CodesHub/good%20first%20issue)](https://github.com/diwas7777/CodesHub/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-## Key Strengths
+## Find code
 
-CodesHub's main advantages include:
+- **On the website.** Press <kbd>⌘</kbd> <kbd>K</kbd>, or <kbd>Ctrl</kbd> <kbd>K</kbd> on Windows and Linux, to search by name, language, topic or path. Each topic has a page that lists its code in every language, such as [Sorting](https://codeshub.diwas.info.np/topics/sorting/) or [Games](https://codeshub.diwas.info.np/topics/games/).
+- **On GitHub.** Open a language folder, then a topic folder, such as [`Python/sorting/`](Python/sorting).
 
-*   **Wide Variety of Languages:** Code in numerous programming languages, making it a versatile resource.
-*   **Breadth of Examples:** 
-    *   Algorithms (sorting, searching, dynamic programming)
-    *   Data Structures (lists, trees, graphs, etc.)
-    *   Small utility programs
-    *   Solutions to common programming problems
+## How the repository is organized
 
-## Getting Started
+Each language has a folder, and each language folder has topic folders. A file in a topic folder is a snippet. A folder inside a topic folder is a project with several files.
 
-Navigating CodesHub is easy:
+```text
+Python/                        language
+├── sorting/                   topic
+│   ├── bubblesort.py          snippet
+│   └── merge_sort.py
+└── games/
+    └── tictactoe.py
+Javascript/
+└── games/
+    └── snake_game_project/    project
+        ├── index.html
+        └── CSS/style.css
+```
 
-*   **Browse by Language:** Folders are organized by programming language.
-*   **Search:** Use GitHub's search to find topics, algorithms, or keywords.
-*   **Explore:** Dive into different folders to discover new code examples.
+The language folders are `C/`, `Cpp/`, `Csharp/`, `Go/`, `Html/`, `Java/`, `Javascript/`, `PHP/`, `Python/`, `Rust/` and `typescript/`. The topics are basics, patterns, math, strings, sorting, searching, data structures, graphs, dynamic programming, recursion and backtracking, coding problems, object-oriented programming, cryptography, networking, security tools, games, and apps. [CONTRIBUTING.md](CONTRIBUTING.md#topics) has a table with what goes in each topic and an example.
 
-## Contributing
+## Contribute in 5 steps
 
-We warmly welcome contributions to CodesHub! Your help makes this repository a richer resource.
+1. **Claim an issue.** Pick one from the [good first issues](https://github.com/diwas7777/CodesHub/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), or propose a snippet with the issue form. Comment that you'd like to work on it and wait until a maintainer assigns it to you.
+2. **Fork** the repository and create a branch.
+3. **Add your file** to `<Language>/<topic>/` with a descriptive name and its extension, such as `Python/searching/binary_search.py`. A project with several files gets its own folder inside the topic.
+4. **Open a pull request** with `Closes #<issue number>` in the description.
+5. **Read the automated checks.** They run on every pull request and explain any problem and how to fix it. You can run them first with `python3 .github/scripts/check_pr.py --base upstream/main`.
 
-### Contribution Guidelines
+[CONTRIBUTING.md](CONTRIBUTING.md) covers naming rules, what not to commit and how to run the checks on your computer.
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before you start. It explains how to claim an issue, which folder your file goes in, how to name it, and how to run the automated checks on your own computer.
+## The website
 
-*   **Claim an Issue First:** Comment on an issue and wait to be assigned, so two people don't write the same snippet.
-*   **Fork the Repository:** Start by forking CodesHub.
-*   **Create a New Branch:** Name it descriptively (e.g., `add-python-binary-search`).
-*   **Code Quality:**
-    *   Ensure your code is well-commented and readable.
-    *   Make sure it compiles. Automated checks verify this on every pull request.
-*   **Pull Requests:**
-    *   Submit clear and focused PRs.
-    *   Reference the issue you claimed (`Closes #123`).
-*   **What to Contribute:**
-    *   New code examples, improvements, bug fixes, documentation enhancements.
-*   **Code of Conduct:**
-    *   Be respectful and considerate.
-    *   Avoid spamming or vandalizing content.
-
-### Steps to Contribute
-
-1.  **Claim** an issue and wait to be assigned.
-2.  **Fork** the repository.
-3.  Create a **new branch**: `git checkout -b my-new-feature`
-4.  Make your changes and **commit**: `git commit -am 'Add some feature'`
-5.  **Check** your changes: `python3 .github/scripts/check_pr.py`
-6.  **Push** to the branch: `git push origin my-new-feature`
-7.  Create a **Pull Request**.
-
-We appreciate your contributions! 🚀
+The site is built from this repository with Astro and redeploys when a change to the code is merged. [site/README.md](site/README.md) explains how it works and how to run it locally.
 
 ## License
 
-This project is licensed under the **GNU General Public License v2.0**. See [LICENSE](LICENSE) for details.
+CodesHub is licensed under the [GNU General Public License v2.0](LICENSE).
 
----
+## Contributors
 
-<div align="center">
-  :handshake: Our Contributors
-  <br>
-  <a href="https://github.com/diwas7777/CodesHub/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=diwas7777/CodesHub" /> :computer:
-  </a>
-</div>
+<a href="https://github.com/diwas7777/CodesHub/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=diwas7777/CodesHub" alt="Avatars of the people who contributed to CodesHub" />
+</a>
