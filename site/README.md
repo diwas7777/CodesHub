@@ -55,6 +55,7 @@ The suite covers:
 - the theme toggle and its persistence;
 - the 404 page, the sitemap and the search index;
 - `/stats.json` against the home page counts, snippet summaries and the meta descriptions of language and topic pages;
+- `/llms.txt`, `/llms-full.txt` and the links to them;
 - the JSON-LD of each page type;
 - the mobile navigation sheet.
 
@@ -87,6 +88,7 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
    - `/<language>/<topic>/<slug>/` shows a snippet or project. Its breadcrumbs read Home, language, topic, title.
    - `/topics/` lists every topic that has code, with counts. `/topics/<topic>/` lists that topic's entries grouped by language.
    - `/search-index.json` feeds the command palette. Each entry carries its topic, and the palette lists topics too.
+   - `/llms.txt` and `/llms-full.txt` describe the site for language models. [Metadata for search engines and AI assistants](#metadata-for-search-engines-and-ai-assistants) has the details.
    - `/stats.json` has the counts the home page shows: languages, topics, snippets, projects and contributors. The contributor badge in the repository README reads it through shields.io, so the badge leaves out bots the same way the home page does.
 8. **Highlighting.**
    - Shiki highlights each file at build time, with GitHub light and dark themes.
@@ -112,6 +114,7 @@ The site injects raw HTML in three places. One is Shiki's output, which escapes 
   - every page with breadcrumbs has a `BreadcrumbList`, which `Breadcrumbs.astro` builds from the trail it shows;
   - language, topic and language+topic pages, and the topic index, have a `CollectionPage` whose `ItemList` holds the listed pages in page order;
   - snippet and project pages have a `SoftwareSourceCode` with the language, the repository, the GPL-2.0 license, git dates, the contributors the page names and the pages that list it. Its `codeSampleType` is `code snippet` for a snippet and `full solution` for a project.
+- **llms.txt.** [`/llms.txt`](src/pages/llms.txt.ts) follows the [llms.txt convention](https://llmstxt.org): a summary of the site, how its URLs are organized, then every topic, language, snippet and project page as one Markdown link with a one-line description. Snippets with a summary use it. [`/llms-full.txt`](src/pages/llms-full.txt.ts) has the source of every snippet under a heading with its path, about 360 KB today. Projects are left out of it. `robots.txt` and the footer link to `/llms.txt`.
 - **Checks.** `pnpm test:build` parses every JSON-LD block in `dist/`. It checks the context, the types and properties, the required fields, that breadcrumbs match the visible trail and that every listed URL is a built page.
 
 ## Adding a language

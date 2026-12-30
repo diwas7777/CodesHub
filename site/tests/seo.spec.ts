@@ -168,3 +168,67 @@ test.describe("structured data", () => {
     })
   })
 })
+
+interface SearchIndex {
+  languages: { slug: string }[]
+  topics: { slug: string }[]
+  entries: { url: string; path: string; kind: "snippet" | "project" }[]
+}
+
+test.describe("llms.txt", () => {
+  test("lists every topic, language, snippet and project page once", async ({ request }) => {
+    const response = await request.get("/llms.txt")
+    expect(response.ok()).toBe(true)
+    expect(response.headers()["content-type"]).toContain("text/plain")
+    const text = await response.text()
+    expect(text).toMatch(
+      /^# CodesHub\n\n> \d+ code snippets and \d+ small projects in \d+ programming languages/
+    )
+    expect(text).toContain("\n## How the site is organized\n")
+
+    const index = (await (await request.get("/search-index.json")).json()) as SearchIndex
+    const linked = [...text.matchAll(/^- \[.+?\]\((\S+?)\)/gm)].map((match) => match[1])
+    const expected = [
+      `${SITE}/llms-full.txt`,
+      ...index.topics.map((topic) => `${SITE}/topics/${topic.slug}/`),
+      ...index.languages.map((language) => `${SITE}/${language.slug}/`),
+      ...index.entries.map((entry) => `${SITE}${entry.url}`),
+    ]
+    expect(linked.sort()).toEqual(expected.sort())
+
+    // Snippets with a summary use it.
+    expect(text).toMatch(
+      /^- \[Matrix\]\(https:\/\/codeshub\.diwas\.info\.np\/python\/math\/matrix-py\/\): Snippet in Math, \d+ lines\. Efficient matrix calculator until 8 x 8 matrices\.$/m
+    )
+    expect(text).toMatch(
+      /^- \[Calculator\]\(\S+\/javascript\/apps\/calculator\/\): Project in Apps and utilities, \d+ files\.$/m
+    )
+  })
+
+  test("llms-full.txt has the source of the snippets under their paths", async ({ request }) => {
+    const response = await request.get("/llms-full.txt")
+    expect(response.ok()).toBe(true)
+    const text = await response.text()
+    expect(text).toMatch(/^# CodesHub: the source of every snippet\n/)
+    const index = (await (await request.get("/search-index.json")).json()) as SearchIndex
+    const snippets = new Set(
+      index.entries.filter((entry) => entry.kind === "snippet").map((entry) => entry.path)
+    )
+    const headings = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])
+    expect(headings.length).toBeGreaterThan(200)
+    for (const heading of headings) expect(snippets.has(heading), heading).toBe(true)
+    const matrix = text.slice(text.indexOf("\n## python/math/matrix.py\n"))
+    expect(matrix).toMatch(
+      /^\n## python\/math\/matrix\.py\n\n.+\n\nEfficient matrix calculator.*\n\n```python\n# {2}Efficient/
+    )
+  })
+
+  test("robots.txt and the footer link to it", async ({ page, request }) => {
+    const robots = await (await request.get("/robots.txt")).text()
+    expect(robots).toMatch(/^# .*https:\/\/codeshub\.diwas\.info\.np\/llms\.txt$/m)
+    await page.goto("/")
+    await expect(
+      page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "llms.txt" })
+    ).toHaveAttribute("href", "/llms.txt")
+  })
+})

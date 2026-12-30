@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# A Markdown index of every page, for language models: https://codeshub.diwas.info.np/llms.txt
 Sitemap: https://codeshub.diwas.info.np/sitemap-index.xml
