@@ -14,7 +14,8 @@ Commit your changes first: the script reads committed files, not your editor.
 Two kinds of checks run:
 
 * Policy checks: binaries, oversized or empty files, secrets, missing
-  extensions, spaces in names, files outside the language folders.
+  extensions, spaces in names, files outside the language folders, and new
+  files outside a topic folder such as python/sorting/.
 * Syntax/compile checks with the toolchains it finds on your PATH (gcc, javac,
   node, rustc, ...). A missing toolchain is skipped with a note.
 
@@ -30,6 +31,7 @@ CHECK_TYPESCRIPT_VERSION to pick the TypeScript release fetched with npx.
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import os
 import re
@@ -52,33 +54,33 @@ EXPORT_LIMIT = 5_000_000  # larger files are not copied into the compile sandbox
 
 # Language folder -> extensions that belong in it.
 LANG_FOLDERS: Dict[str, Set[str]] = {
-    "C": {".c", ".h"},
-    "Cpp": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx", ".ipp", ".tpp"},
-    "Csharp": {".cs", ".csx", ".csproj", ".sln"},
-    "Go": {".go", ".mod", ".sum"},
-    "Html": {".html", ".htm", ".css", ".js", ".svg"},
-    "Java": {".java"},
-    "Javascript": {".js", ".mjs", ".cjs", ".jsx", ".html", ".htm", ".css"},
-    "PHP": {".php", ".html", ".htm", ".css", ".js"},
-    "Python": {".py", ".pyi", ".ipynb"},
-    "Rust": {".rs"},
+    "c": {".c", ".h"},
+    "cpp": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx", ".ipp", ".tpp"},
+    "csharp": {".cs", ".csx", ".csproj", ".sln"},
+    "go": {".go", ".mod", ".sum"},
+    "html": {".html", ".htm", ".css", ".js", ".svg"},
+    "java": {".java"},
+    "javascript": {".js", ".mjs", ".cjs", ".jsx", ".html", ".htm", ".css"},
+    "php": {".php", ".html", ".htm", ".css", ".js"},
+    "python": {".py", ".pyi", ".ipynb"},
+    "rust": {".rs"},
     "typescript": {".ts", ".tsx", ".mts", ".cts", ".html", ".htm", ".css"},
     "bash": {".sh", ".bash"},
 }
 
 # The usual extension for a language folder, used in rename suggestions.
 LANG_PRIMARY_EXT = {
-    "C": ".c", "Cpp": ".cpp", "Csharp": ".cs", "Go": ".go", "Html": ".html",
-    "Java": ".java", "Javascript": ".js", "PHP": ".php", "Python": ".py",
-    "Rust": ".rs", "typescript": ".ts", "bash": ".sh",
+    "c": ".c", "cpp": ".cpp", "csharp": ".cs", "go": ".go", "html": ".html",
+    "java": ".java", "javascript": ".js", "php": ".php", "python": ".py",
+    "rust": ".rs", "typescript": ".ts", "bash": ".sh",
 }
 
 # Where a source file with this extension belongs.
 HOME_FOLDER = {
-    ".c": "C", ".cpp": "Cpp", ".cc": "Cpp", ".cxx": "Cpp", ".c++": "Cpp", ".hpp": "Cpp",
-    ".cs": "Csharp", ".go": "Go", ".html": "Html", ".htm": "Html", ".java": "Java",
-    ".js": "Javascript", ".mjs": "Javascript", ".cjs": "Javascript", ".jsx": "Javascript",
-    ".php": "PHP", ".py": "Python", ".ipynb": "Python", ".rs": "Rust",
+    ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".c++": "cpp", ".hpp": "cpp",
+    ".cs": "csharp", ".go": "go", ".html": "html", ".htm": "html", ".java": "java",
+    ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript",
+    ".php": "php", ".py": "python", ".ipynb": "python", ".rs": "rust",
     ".ts": "typescript", ".tsx": "typescript", ".sh": "bash",
 }
 
@@ -157,6 +159,37 @@ TS_ENVIRONMENT_CODES = {"2307", "2580", "2591", "2584", "2792", "2875", "7016"}
 
 STATUS_NEW = {"A", "C", "R"}
 
+# The topic list. New files go in <Language>/<topic>/, where <topic> is a slug from this file.
+TOPICS_FILE = ".github/topics.json"
+
+# Hints for suggesting a topic from a file or folder name. The first topic with a word that
+# matches wins. Each pattern must match a whole word of the name, so "prim" doesn't match "prime".
+TOPIC_HINTS: List[Tuple[str, str]] = [
+    ("security", r"\w*crack\w*|spoof\w*|\w*scanner|nmap|\w*flood\w*|recon|subdomains?|sniff\w*|keylog\w*|brute\w*"),
+    ("cryptography", r"\w*cipher|encrypt\w*|decrypt\w*|caesar|vigenere|rsa|md5|sha\d*|hashing"),
+    ("sorting", r"\w*sort\w*"),
+    ("graphs", r"graphs?|dijkstras?|bfs|dfs|floyds?|warshall|kruskals?|prims?|salesman|tsp|topological|bellman"),
+    ("dynamic-programming", r"knapsack|lcs|kadanes?|dynamic|dp|coin|chain|edit"),
+    ("backtracking", r"sudoku|suduko|queens?|hanoi|permutations?|parenthes[ie]s|backtrack\w*|knights?|maze|"
+                     r"combination\w*|subsets"),
+    ("oop", r"objects?|inheritance|polymorphism\w*|encapsulation|abstraction|interfaces?|constructors?|oop"),
+    ("games", r"\w*game|tictactoe|tic|snake|hangman|guess\w*|rock|quiz\w*|pong|chess"),
+    ("apps", r"app|todo\w*|manager|management|generator|clock|downloader|tracker|api|bot|agent|cli|shopping\w*|"
+             r"directory|password"),
+    ("data-structures", r"trees?|bst|binarytree|linked\w*|stacks?|queues?|heaps?|hash|map|set|hashmap|hashset|"
+                        r"arrays?|trie|nodes?|list"),
+    ("searching", r"\w*search|occurr?ences?|\w*occurr?ence"),
+    ("patterns", r"\w*patterns?|\w*pyramid\w*|stars?|triangle|diamond|butterfly|pascals?|spiral|rhombus|hollow|"
+                 r"spirograph|turtle"),
+    ("networking", r"tcp\w*|udp|socket|crc|checksum|hamming|vrc|parity|e?mail|smtp|http|ping|\w*speedtest|"
+                   r"scheduling|sjf|fcfs"),
+    ("math", r"factorial|fibonacci\w*|primes?|armstrong|gcd|lcm|roman|exponentiation|power|sqrt|matrix|theorem|"
+             r"series|magic|spy|digits?|decimal|complement|natural|binomial"),
+    ("strings", r"strings?|anagram|pangram|palindrom\w*|words?|vowels?|substring|prefix|sentence"),
+    ("basics", r"hello\w*|helloworld|add\w*|area\w*|even|odd|leap|swap|switch\w*|loop|for|temperature|interest|"
+               r"calculator|input|variables?|arrow|function"),
+]
+
 # --------------------------------------------------------------------------
 # Data types
 # --------------------------------------------------------------------------
@@ -169,10 +202,19 @@ class Change:
     mode: str = "100644"
     sha: str = ""
     old_path: Optional[str] = None
+    old_sha: str = ""  # blob before the change, from `git diff --raw`
 
     @property
     def is_new(self) -> bool:
         return self.status in STATUS_NEW
+
+    @property
+    def is_pure_move(self) -> bool:
+        """A rename that leaves the contents unchanged: the blob is the same before and after.
+
+        Git's similarity score is rounded, so it can't tell a pure move from a small edit.
+        """
+        return self.status == "R" and bool(self.sha) and self.old_sha == self.sha
 
 
 @dataclass
@@ -198,10 +240,20 @@ class Finding:
 
 
 @dataclass
+class Topic:
+    slug: str
+    name: str
+    description: str
+
+
+@dataclass
 class PolicyContext:
     base_top_dirs: Set[str]
     base_dirs: Set[str]
     maintainer: bool = False
+    # Topic slug -> Topic, in display order. Empty when there is no topics file: then the
+    # topic-folder rule is off and every subfolder of a language folder is a project.
+    topics: Dict[str, Topic] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------
@@ -260,6 +312,81 @@ def compiled_kind(data: bytes) -> Optional[str]:
 
 def suggest_folder(path: str) -> Optional[str]:
     return HOME_FOLDER.get(split_ext(basename(path)).lower())
+
+
+def parse_topics(text: str) -> Dict[str, Topic]:
+    """Read topics.json: an array of {"slug", "name", "description"} objects, in display order."""
+    data = json.loads(text)
+    if not isinstance(data, list):
+        raise ValueError("expected a JSON array of topics")
+    topics: Dict[str, Topic] = {}
+    for item in data:
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) for k in ("slug", "name", "description")):
+            raise ValueError("every topic needs a \"slug\", a \"name\" and a \"description\"")
+        topics[item["slug"]] = Topic(item["slug"], item["name"].strip(), item["description"].strip())
+    return topics
+
+
+def project_root(path: str, topics: Dict[str, Topic]) -> Optional[str]:
+    """The project folder a file belongs to, or None for a single-file snippet.
+
+    Lang/<topic>/<project>/... is a project inside a topic. Without topics, or in a folder
+    that isn't a topic, the old rule applies: every subfolder of a language folder is a project.
+    """
+    parts = path.split("/")
+    if top_level(path) not in LANG_FOLDERS or len(parts) < 3:
+        return None
+    if topics and parts[1] in topics:
+        return "/".join(parts[:3]) if len(parts) >= 4 else None
+    return "/".join(parts[:2])
+
+
+def _name_words(name: str) -> List[str]:
+    stem = name[: -len(split_ext(name))] if split_ext(name) else name
+    stem = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", stem)
+    stem = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", stem)
+    return [word for word in re.split(r"[^a-z0-9]+", stem.lower()) if word]
+
+
+def _normal_topic(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def suggest_topic(names: Sequence[str], topics: Dict[str, Topic]) -> Optional[str]:
+    """Guess the topic for a file from its folder or file names, or None if nothing fits.
+
+    A name that is a misspelling or a variant of a topic (`Sorting`, `data_structures`,
+    `ObjectOrientedProgramming`) wins. Otherwise the words in the names are matched
+    against TOPIC_HINTS.
+    """
+    variants: Dict[str, str] = {}
+    for slug, topic in topics.items():
+        variants[_normal_topic(slug)] = slug
+        variants[_normal_topic(topic.name)] = slug
+        variants[_normal_topic(topic.name).replace("-", "")] = slug
+    for name in names:
+        key = _normal_topic(name)
+        if key in variants:
+            return variants[key]
+        close = difflib.get_close_matches(key, list(variants), n=1, cutoff=0.8)
+        if close:
+            return variants[close[0]]
+    words = [word for name in names for word in _name_words(name)]
+    for slug, pattern in TOPIC_HINTS:
+        if slug in topics and any(re.fullmatch(pattern, word) for word in words):
+            return slug
+    return None
+
+
+def _is_topic_variant(name: str, topic: Topic) -> bool:
+    """True when a folder name is the topic in another case or spelling: `Sorting`, `data_structures`."""
+    forms = {_normal_topic(topic.slug), _normal_topic(topic.name)}
+    return _normal_topic(name) in forms | {form.replace("-", "") for form in forms}
+
+
+def topic_list(topics: Dict[str, Topic]) -> str:
+    """The topics as a Markdown list, one line each."""
+    return "\n".join("- `%s`: %s" % (slug, topic.description) for slug, topic in topics.items())
 
 
 def secret_file_reason(path: str) -> Optional[str]:
@@ -353,7 +480,7 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
 
     if change.mode == "160000":
         add("error", "submodule", "Git submodule added",
-            "This is a Git submodule (a link to another repository), but snippets must be regular files "
+            "This is a Git submodule, which is a link to another repository. Snippets must be regular files "
             "stored in this repository.",
             "Remove it with `git rm %s` and copy in the source files you need, if their licence allows it." % path)
         return out, False
@@ -369,9 +496,14 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
         add("error", "secret-file", "Secret file committed",
             "%s%s, and everything pushed to GitHub is public, even after you delete it." % (reason[0].upper(), reason[1:]),
             "Remove it with `git rm --cached %s`, add it to `.gitignore`, and commit. "
-            "If it holds a real key or password, revoke it now: deleting the file does not remove it from Git history. "
+            "If it holds a real key or password, revoke it now. Deleting the file does not remove it from Git history. "
             "To show which settings your code needs, commit a `.env.example` with placeholder values instead." % path)
         return out, False
+
+    if change.is_pure_move:
+        # Moved without changes: the contents were already on the base branch, so only the
+        # rules about the new location and name apply.
+        return _location_findings(path, name, ext, top, decode(info.data), ctx), False
 
     data = info.data
     compile_ok = True
@@ -396,9 +528,9 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
         if kind or lower_ext in BUILD_OUTPUT_EXTS:
             add("error", "compiled-binary", "Compiled program committed",
                 "This is %s, not source code. Build output can't be reviewed, only runs on one kind of computer, "
-                "and anyone can rebuild it from your source file." % (kind or "compiled build output (`%s`)" % ext),
+                "and anyone can rebuild it from your source file." % (kind or "a `%s` build output file" % ext),
                 "Delete it with `git rm %s` and commit. To keep it out next time, compile to a folder outside the "
-                "repository (for example `g++ prog.cpp -o /tmp/prog`) or add the program name to `.gitignore`." % path)
+                "repository, such as `g++ prog.cpp -o /tmp/prog`, or add the program name to `.gitignore`." % path)
         elif lower_ext in ARCHIVE_EXTS:
             add("error", "archive", "Archive committed",
                 "Archives such as `%s` files can't be reviewed on GitHub." % ext,
@@ -411,7 +543,7 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
             add("error", "binary-file", "Binary file committed",
                 "This is a binary file, so reviewers can't read it in the pull request.",
                 "Commit source code as plain text. Images, sounds and fonts are fine inside a project folder, "
-                "for example `Javascript/my_game/img/player.png`.")
+                "for example `javascript/my_game/img/player.png`.")
         return out, False
 
     text = decode(data)
@@ -424,8 +556,8 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
     for line, kind in find_secrets(text):
         add("error", "secret-content", "Possible secret in code",
             "Line %d looks like a %s. Anything pushed to GitHub is public." % (line, kind),
-            "Remove it and read the value from an environment variable instead (for example `os.environ[\"API_KEY\"]`). "
-            "If it is a real key, revoke it now: it stays in Git history even after you delete it.",
+            "Remove it and read the value from an environment variable instead, such as `os.environ[\"API_KEY\"]`. "
+            "If it is a real key, revoke it now. It stays in Git history even after you delete it.",
             line)
 
     if re.fullmatch(r"requirements[\w.-]*\.txt", name) and compile_ok:
@@ -451,23 +583,34 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
     folders = ", ".join("`%s/`" % f for f in sorted(LANG_FOLDERS, key=str.lower))
 
     if top is None:
-        home = suggest_folder(path)
-        example = "`git mv %s %s/%s`" % (name, home, name) if home else "`git mv %s Python/%s`" % (name, name)
+        home = suggest_folder(path) or "python"
+        if ctx.topics:
+            topic = suggest_topic([name], ctx.topics) or "<topic>"
+            example = "`git mv %s %s/%s/%s`" % (name, home, topic, name)
+            where = "Snippets live in a topic folder inside a language folder, such as `%s/%s/`." % (
+                home, topic if topic != "<topic>" else next(iter(ctx.topics)))
+        else:
+            example = "`git mv %s %s/%s`" % (name, home, name)
+            where = "Snippets live in a language folder: %s." % folders
         out.append(Finding(
             structural, "root-file", path, "File added to the repository root",
-            "New files can't go in the top folder of the repository. Snippets live in a language folder (%s)." % folders,
-            "Move it into the folder for its language with a descriptive name, for example %s." % example))
+            "New files can't go in the top folder of the repository. %s" % where,
+            "Move it there with a descriptive name, for example %s." % example))
         return out
 
     if top not in ctx.base_top_dirs and top not in LANG_FOLDERS:
         twin = next((d for d in ctx.base_top_dirs | set(LANG_FOLDERS) if d.lower() == top.lower()), None)
         home = twin or suggest_folder(path)
+        topic = (suggest_topic([top, name], ctx.topics) or "<topic>") if ctx.topics else None
+        inside = "%s/%s/" % (home, topic) if topic else "%s/" % home
         if twin:
-            hint = "Folder names are case-sensitive: use `%s/`, not `%s/`." % (twin, top)
+            hint = "Folder names are case-sensitive. Use `%s/`, not `%s/`." % (twin, top)
         elif home:
-            hint = "Move your files into `%s/`. A subfolder is fine for multi-file projects, e.g. `%s/%s/`." % (home, home, top)
+            hint = ("Move your files into `%s`. A multi-file project goes in its own folder there, such as `%s%s/`."
+                    % (inside, inside, top))
         else:
-            hint = "Move your files into the language folder they belong to. A subfolder is fine for multi-file projects."
+            hint = ("Move your files into the language folder they belong to. A multi-file project goes in its own "
+                    "folder inside a topic folder, such as `python/games/%s/`." % top)
         out.append(Finding(
             structural, "new-top-level-dir", path, "New top-level folder",
             "`%s/` would be a new top-level folder. Snippets go in an existing language folder: %s." % (top, folders),
@@ -486,6 +629,9 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
                 "Rename it with underscores or hyphens, for example `git mv \"%s\" %s`." % (prefix, fixed)))
             break
 
+    if ctx.topics and top in LANG_FOLDERS:
+        out.extend(_topic_findings(path, parts, ctx, structural))
+
     if not ext:
         if name in NO_EXTENSION_OK or name in DOTFILES_OK:
             return out
@@ -501,7 +647,7 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
     if name in DOTFILES_OK or top not in LANG_FOLDERS:
         return out
     allowed = LANG_FOLDERS[top] | SUPPORT_EXTS | ASSET_EXTS
-    if len(parts) >= 3:
+    if project_root(path, ctx.topics):
         allowed = allowed | PROJECT_EXTS
     if ext in allowed:
         return out
@@ -513,7 +659,8 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
         return out
     home = suggest_folder(path)
     if home and home != top:
-        fix = "Move it to the `%s/` folder: `git mv %s %s/%s`." % (home, path, home, name)
+        moved = "%s/%s" % (home, path.split("/", 1)[1])
+        fix = "Move it to the `%s/` folder: `git mv %s %s`." % (home, path, moved)
     else:
         shown = ", ".join("`%s`" % e for e in sorted(LANG_FOLDERS[top]))
         fix = ("`%s/` takes %s files, plus docs and data such as `.md`, `.txt` and `.json`. "
@@ -522,6 +669,39 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
         "error", "wrong-folder", path, "File in the wrong language folder",
         "`%s` files don't belong in `%s/`." % (ext, top), fix))
     return out
+
+
+def _topic_findings(path: str, parts: List[str], ctx: PolicyContext, level: str) -> List[Finding]:
+    """New files in a language folder must sit in a topic folder: <Lang>/<topic>/..."""
+    lang = parts[0]
+    if len(parts) >= 3 and parts[1] in ctx.topics:
+        return []
+    listing = "The topic folders are:\n\n%s" % topic_list(ctx.topics)
+    if len(parts) == 2:
+        guess = suggest_topic([parts[1]], ctx.topics)
+        target = "%s/%s/%s" % (lang, guess or "<topic>", parts[1])
+        title = "File not in a topic folder"
+        message = ("`%s` is directly in `%s/`. Files go in a topic folder inside the language folder, such as "
+                   "`%s/%s/`." % (path, lang, lang, guess or next(iter(ctx.topics))))
+        if guess:
+            first = "`%s` looks like the closest topic: `git mv %s %s`." % (guess, path, target)
+        else:
+            first = "Pick the topic that fits best and move the file: `git mv %s %s`." % (path, target)
+    else:
+        folder = parts[1]
+        guess = suggest_topic([folder] + parts[2:], ctx.topics)
+        title = "Unknown topic folder"
+        message = ("`%s/%s/` is not a topic folder. New files go in one of the topic folders listed in `%s`."
+                   % (lang, folder, TOPICS_FILE))
+        if guess and _is_topic_variant(folder, ctx.topics[guess]):
+            first = "Folder names must match exactly. Use `%s/%s/`, not `%s/%s/`." % (lang, guess, lang, folder)
+        elif guess:
+            first = ("`%s` looks like the closest topic. If `%s/` is a multi-file project, move it inside the "
+                     "topic: `git mv %s/%s %s/%s/%s`." % (guess, folder, lang, folder, lang, guess, folder))
+        else:
+            first = ("Move your files into the topic that fits best. A multi-file project goes in its own folder "
+                     "inside a topic, such as `%s/apps/%s/`." % (lang, folder))
+    return [Finding(level, "topic-folder", path, title, message, "%s\n\n%s" % (first, listing))]
 
 
 def _guess_extension(top: Optional[str], text: str) -> Optional[str]:
@@ -558,7 +738,7 @@ class Git:
         try:
             return decode(self.run("rev-parse", "--verify", "--quiet", ref + "^{commit}")).strip()
         except GitError:
-            hint = " Run `git fetch upstream` (or `git fetch origin`) first." if "/" in ref else ""
+            hint = " Run `git fetch upstream` or `git fetch origin` first." if "/" in ref else ""
             raise GitError("Couldn't find `%s`.%s" % (ref, hint)) from None
 
     def ref_exists(self, ref: str) -> bool:
@@ -578,7 +758,7 @@ class Git:
             if not meta.startswith(":"):
                 i += 1
                 continue
-            _, new_mode, _, new_sha, status = meta[1:].split(" ")
+            _, new_mode, old_sha, new_sha, status = meta[1:].split(" ")
             letter = status[0]
             if letter in "RC":
                 old, new = decode(tokens[i + 1]), decode(tokens[i + 2])
@@ -587,7 +767,7 @@ class Git:
                 old, new = None, decode(tokens[i + 1])
                 i += 2
             if letter in "AMRCT":
-                result.append(Change(letter, new, new_mode, new_sha, old))
+                result.append(Change(letter, new, new_mode, new_sha, old, old_sha))
         return result
 
     def binary_paths(self, base: str, head: str) -> Set[str]:
@@ -746,7 +926,7 @@ LANG_NAMES = {
 def compile_language(path: str) -> Optional[str]:
     ext = split_ext(basename(path))
     if ext == ".h":
-        return "cpp" if top_level(path) == "Cpp" else "c"
+        return "cpp" if top_level(path) == "cpp" else "c"
     return COMPILE_LANG.get(ext)
 
 
@@ -936,7 +1116,7 @@ def _gcc_findings(sb: Sandbox, lang: str, path: str, output: str, limit: int = 5
                 "warning", "platform-header", path, "Uses a Windows-only header",
                 "This code includes `%s`, which only exists on Windows or in Turbo C, so it couldn't be compiled "
                 "here." % header.group("header"),
-                "If you can, use standard headers instead (for example `<stdio.h>` rather than `<conio.h>`) so the "
+                "If you can, use standard headers instead, such as `<stdio.h>` rather than `<conio.h>`, so the "
                 "snippet works for everyone.", int(m.group("line")), detail))
             return findings
         findings.append(_compile_finding(lang, sb.rel(m.group("file")), int(m.group("line")),
@@ -1053,7 +1233,7 @@ def check_js(sb: Sandbox, tools: Tools, paths: List[str]) -> List[Finding]:
         if "Unexpected token '<'" in msg:
             findings.append(Finding(
                 "warning", "jsx", path, "Looks like JSX or HTML",
-                "Node found a `<` it didn't expect on line %s. That usually means JSX (React) or HTML inside a "
+                "Node found a `<` it didn't expect on line %s. That usually means React JSX or HTML inside a "
                 "`.js` file, which Node can't check, so this file was skipped." % (line or "?"),
                 "If this is React code, rename the file to `.jsx`. If it's a web page, save it as `.html`. "
                 "Otherwise fix the syntax error.",
@@ -1090,14 +1270,15 @@ def check_ts(sb: Sandbox, tools: Tools, paths: List[str]) -> List[Finding]:
         findings.append(_compile_finding("ts", where, int(m.group("line")), msg, "", level))
     if not seen:
         return [Finding("notice", "skipped", None, "TypeScript check skipped",
-                        "Couldn't run the TypeScript compiler (`npx` may be offline), so %d TypeScript file(s) "
-                        "were not checked." % len(paths), "", None, sb.clean_output(output, 15))]
+                        "Couldn't run the TypeScript compiler, so %d TypeScript file(s) were not checked. "
+                        "`npx` may be offline." % len(paths), "", None, sb.clean_output(output, 15))]
     if findings:
         findings[0].detail = sb.clean_output(output)
     return findings
 
 
-def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str]) -> List[Finding]:
+def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str],
+             topics: Dict[str, Topic]) -> List[Finding]:
     if not tools.gofmt:
         return [_skipped("go", paths, "Go (gofmt)")]
     findings: List[Finding] = []
@@ -1119,11 +1300,11 @@ def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str]) 
         # go vet type-checks the file. Type errors come out as "vet: file:line:col: msg" and fail the
         # check; analyzer hints and missing third-party modules (no network here) are only warnings.
         folder = Path(sb.abs(path)).parent
-        # Files in a project subfolder (Go/<project>/) form one package; vet them together. Files
-        # directly in Go/ are independent snippets, so each is vetted alone.
+        # Files in a project folder (go/<topic>/<project>/) form one package, so they are vetted
+        # together. Single-file snippets, such as those directly in go/<topic>/, are vetted alone.
         parent = path.rsplit("/", 1)[0]
         files = [basename(path)]
-        if "/" in parent:
+        if project_root(path, topics):
             files = sorted(basename(f) for f in head_files if f.rsplit("/", 1)[0] == parent
                            and f.endswith(".go") and not f.endswith("_test.go")) or files
         # "./name" can't be mistaken for an option, even if a sibling file's name starts with "-".
@@ -1275,7 +1456,8 @@ def _first_line(output: str, default: str) -> str:
 
 
 def run_compile_checks(git: Git, head: str, targets: List[str], texts: Dict[str, str],
-                       head_files: Set[str], tools: Tools) -> List[Finding]:
+                       head_files: Set[str], tools: Tools,
+                       topics: Optional[Dict[str, Topic]] = None) -> List[Finding]:
     by_lang: Dict[str, List[str]] = {}
     for path in targets:
         lang = compile_language(path)
@@ -1320,7 +1502,7 @@ def run_compile_checks(git: Git, head: str, targets: List[str], texts: Dict[str,
             elif lang == "ts":
                 findings += check_ts(sb, tools, paths)
             elif lang == "go":
-                findings += check_go(sb, tools, paths, head_files)
+                findings += check_go(sb, tools, paths, head_files, topics or {})
             elif lang == "rust":
                 findings += check_rust(sb, tools, paths, head_files)
             elif lang == "php":
@@ -1341,7 +1523,8 @@ def dedupe(findings: List[Finding]) -> List[Finding]:
     seen: Set[Tuple[str, str, str, int]] = set()
     result: List[Finding] = []
     for finding in findings:
-        if finding.rule == "new-top-level-dir":
+        if finding.rule == "new-top-level-dir" or (finding.rule == "topic-folder"
+                                                   and finding.title == "Unknown topic folder"):
             key = (finding.rule, finding.message, "", 0)
         elif finding.rule == "compile" and finding.line:
             key = (finding.rule, "", finding.path or "", finding.line)  # first error per line is enough
@@ -1402,7 +1585,7 @@ def markdown_summary(findings: List[Finding], checked: int, base_label: str, mer
         lines.append("")
         lines.append("Nothing to fix. A maintainer will review your pull request soon.")
     lines.append("")
-    lines.append("Checked %d changed file%s against %s (merge base %s)."
+    lines.append("Checked %d changed file%s against %s, merge base %s."
                  % (checked, "" if checked == 1 else "s", _code(base_label), _code(merge_base[:10])))
     lines.append("")
 
@@ -1457,7 +1640,7 @@ def console_report(findings: List[Finding], checked: int, base_label: str) -> st
         out.append("%s  %s" % (CONSOLE_LABELS[f.level], where))
         out.append("    %s: %s" % (f.title, f.message))
         if f.fix:
-            out.append("    How to fix: %s" % f.fix)
+            out.append("    How to fix: %s" % f.fix.replace("\n\n", "\n").replace("\n", "\n      "))
         if f.detail:
             out.extend("    | " + line for line in f.detail.splitlines())
     errors = sum(1 for f in findings if f.level == "error")
@@ -1473,6 +1656,25 @@ def console_report(findings: List[Finding], checked: int, base_label: str) -> st
 # --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
+
+
+def load_topics(git: Git, revs: Sequence[str]) -> Dict[str, Topic]:
+    """The topic list from the first commit that has one.
+
+    The base branch comes first, so a pull request can't add a topic just to pass its own
+    check. A base branch without the file falls back to the pull request's copy. With no
+    copy at all, the topic-folder rule is off.
+    """
+    for rev in revs:
+        try:
+            text = decode(git.run("show", "%s:%s" % (rev, TOPICS_FILE)))
+        except GitError:
+            continue
+        try:
+            return parse_topics(text)
+        except ValueError as exc:
+            raise GitError("`%s` in `%s` is not valid: %s" % (TOPICS_FILE, rev[:10], exc)) from None
+    return {}
 
 
 def default_base(git: Git) -> str:
@@ -1524,11 +1726,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         changes = git.changes(merge_base, head)
         git_binary = git.binary_paths(merge_base, head)
         base_top, base_dirs = git.tree_dirs(base)
+        topics = load_topics(git, [base, head])
     except GitError as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2
 
-    ctx = PolicyContext(base_top, base_dirs, args.maintainer)
+    ctx = PolicyContext(base_top, base_dirs, args.maintainer, topics)
     findings: List[Finding] = []
     targets: List[str] = []
     texts: Dict[str, str] = {}
@@ -1546,7 +1749,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if targets and not args.no_compile:
         head_files = {name for _, _, _, name in git.tree_files(head)}
-        findings.extend(run_compile_checks(git, head, targets, texts, head_files, Tools()))
+        findings.extend(run_compile_checks(git, head, targets, texts, head_files, Tools(), topics))
 
     findings = dedupe(findings)
     order = {"error": 0, "warning": 1, "notice": 2}

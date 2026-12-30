@@ -7,10 +7,39 @@ import { expectAccessible, setTheme, waitForIsland } from "./helpers"
 const REPO = "https://github.com/diwas7777/CodesHub"
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url))
 
+/** Paths of the regular files git tracks under `dir`, the files the site publishes. */
+function trackedFiles(dir: string): string[] {
+  const out = execFileSync("git", ["ls-files", "-s", "-z", "--", dir], { cwd: REPO_ROOT, encoding: "utf8" })
+  return out
+    .split("\0")
+    .filter((entry) => /^100(644|755) /.test(entry))
+    .map((entry) => entry.slice(entry.indexOf("\t") + 1))
+}
+
 /** Regular files git tracks under `dir`, counted the way the site lists them. */
 function trackedFileCount(dir: string): number {
-  const out = execFileSync("git", ["ls-files", "-s", "-z", "--", dir], { cwd: REPO_ROOT, encoding: "utf8" })
-  return out.split("\0").filter((entry) => /^100(644|755) /.test(entry)).length
+  return trackedFiles(dir).length
+}
+
+interface TopicJson {
+  slug: string
+  name: string
+}
+
+/** The topic list, read from git like the site does. */
+function topicList(): TopicJson[] {
+  return JSON.parse(
+    execFileSync("git", ["show", ":.github/topics.json"], { cwd: REPO_ROOT, encoding: "utf8" })
+  ) as TopicJson[]
+}
+
+/**
+ * Entries (snippets plus projects) git has in `<folder>/<topic>/`: each
+ * file directly inside is a snippet, each subfolder a project.
+ */
+function topicEntryCount(folder: string, topic: string): number {
+  const prefix = `${folder}/${topic}/`
+  return new Set(trackedFiles(prefix).map((file) => file.slice(prefix.length).split("/")[0])).size
 }
 
 test.describe("home page", () => {
@@ -29,6 +58,11 @@ test.describe("home page", () => {
         await expect(page.locator(`a[href="/${folder}/"]`)).toHaveCount(0)
       }
       await expect(page.getByRole("link", { name: /PHP/ }).first()).toBeVisible()
+      const topicLinks = page.getByRole("region", { name: "Browse by topic" }).getByRole("listitem")
+      expect(await topicLinks.count()).toBeGreaterThan(10)
+      await expect(
+        page.getByRole("region", { name: "Browse by topic" }).getByRole("link", { name: /^Sorting/ })
+      ).toHaveAttribute("href", "/topics/sorting/")
       await expect(page.getByText("Contributors", { exact: true })).toBeVisible()
       await expect(page.getByRole("link", { name: "Contributing guide" })).toHaveAttribute(
         "href",
@@ -53,10 +87,29 @@ test.describe("home page", () => {
 })
 
 test.describe("language page", () => {
-  test("lists entries and filters them", async ({ page }) => {
+  test("groups entries by topic in taxonomy order and filters them", async ({ page }) => {
     await page.goto("/python/")
     await expect(page.getByRole("heading", { level: 1, name: "Python" })).toBeVisible()
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Home")
+
+    // One section per topic folder that has files, in the order of topics.json.
+    const expected = topicList().filter((topic) => topicEntryCount("python", topic.slug) > 0)
+    expect(expected.length).toBeGreaterThan(5)
+    const sections = page.getByTestId("entry-list").locator("section[data-topic]")
+    await expect(sections).toHaveCount(expected.length)
+    expect(
+      await sections.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")))
+    ).toEqual(expected.map((topic) => topic.slug))
+    const sorting = page.getByRole("region", { name: /^Sorting/ })
+    await expect(sorting.getByRole("heading", { level: 2 })).toHaveText(
+      `Sorting${topicEntryCount("python", "sorting")}`
+    )
+    await expect(sorting.getByRole("link")).toHaveCount(topicEntryCount("python", "sorting"))
+
+    // The jump navigation links to every section.
+    const jump = page.getByRole("navigation", { name: "Topics in Python" }).getByRole("link")
+    await expect(jump).toHaveCount(expected.length)
+    await expect(jump.first()).toHaveAttribute("href", `#topic-${expected[0].slug}`)
 
     const list = page.getByTestId("entry-list").getByRole("link")
     const total = await list.count()
@@ -67,9 +120,89 @@ test.describe("language page", () => {
     await expect(page.getByRole("status")).toContainText(/Showing \d+ of \d+/)
     expect(await list.count()).toBeLessThan(total)
     await expect(list.first()).toContainText(/matrix/i)
+    // Sections without a match are hidden while filtering.
+    await expect(sections).toHaveCount(1)
+    await expect(sections.first()).toHaveAttribute("data-topic", "math")
 
     await page.getByTestId("language-filter").fill("zzzz-no-such-snippet")
     await expect(page.getByText(/No matches for/)).toBeVisible()
+    await expectAccessible(page)
+  })
+
+  test("a language's topic page lists that topic only", async ({ page }) => {
+    await page.goto("/python/sorting/")
+    await expect(page.getByRole("heading", { level: 1, name: "Sorting in Python" })).toBeVisible()
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
+    await expect(crumbs.getByRole("link", { name: "Python" })).toHaveAttribute("href", "/python/")
+    await expect(page.getByRole("list", { name: "Sorting in Python" }).getByRole("link")).toHaveCount(
+      topicEntryCount("python", "sorting")
+    )
+    await expect(page.getByRole("link", { name: "Sorting in every language" })).toHaveAttribute(
+      "href",
+      "/topics/sorting/"
+    )
+    await expectAccessible(page)
+  })
+})
+
+test.describe("topic pages", () => {
+  test("the topic index lists every topic that has code", async ({ page }) => {
+    await page.goto("/topics/")
+    await expect(page.getByRole("heading", { level: 1, name: "Topics" })).toBeVisible()
+    const languageFolders = [
+      "c",
+      "cpp",
+      "csharp",
+      "go",
+      "html",
+      "java",
+      "javascript",
+      "php",
+      "python",
+      "rust",
+      "typescript",
+    ]
+    const expected = topicList().filter((topic) =>
+      languageFolders.some((folder) => topicEntryCount(folder, topic.slug) > 0)
+    )
+    const cards = page.getByTestId("topic-list").getByRole("link")
+    await expect(cards).toHaveCount(expected.length)
+    await expect(cards.first()).toHaveAttribute("href", `/topics/${expected[0].slug}/`)
+    await expect(page.getByRole("link", { name: "Topics", exact: true }).first()).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    await expectAccessible(page)
+  })
+
+  test("a topic page groups its entries by language", async ({ page }) => {
+    await page.goto("/topics/sorting/")
+    await expect(page.getByRole("heading", { level: 1, name: "Sorting" })).toBeVisible()
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Topics" })
+    ).toHaveAttribute("href", "/topics/")
+    const languageFolders: [string, string][] = [
+      ["c", "c"],
+      ["cpp", "cpp"],
+      ["go", "go"],
+      ["java", "java"],
+      ["python", "python"],
+      ["rust", "rust"],
+    ]
+    for (const [folder, slug] of languageFolders) {
+      const count = topicEntryCount(folder, "sorting")
+      const section = page.locator(`section[data-language="${slug}"]`)
+      if (count === 0) {
+        await expect(section).toHaveCount(0)
+        continue
+      }
+      await expect(section.getByRole("listitem")).toHaveCount(count)
+      await expect(section.getByRole("link", { name: /^Open/ })).toHaveAttribute("href", `/${slug}/sorting/`)
+    }
+    await expect(page.getByRole("link", { name: /Bubble/ }).first()).toHaveAttribute(
+      "href",
+      /^\/[a-z]+\/sorting\//
+    )
     await expectAccessible(page)
   })
 })
@@ -77,22 +210,27 @@ test.describe("language page", () => {
 test.describe("snippet page", () => {
   test("shows highlighted code with working actions", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    await page.goto("/python/matrix-py/")
+    await page.goto("/python/math/matrix-py/")
     await expect(page.getByRole("heading", { level: 1, name: "Matrix" })).toBeVisible()
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
+    await expect(crumbs).toHaveText(/Home\s*Python\s*Math\s*Matrix/)
+    await expect(crumbs.getByRole("link", { name: "Python" })).toHaveAttribute("href", "/python/")
+    await expect(crumbs.getByRole("link", { name: "Math" })).toHaveAttribute("href", "/python/math/")
+    await expect(crumbs.getByText("Matrix")).toHaveAttribute("aria-current", "page")
     await expect(page.locator("pre.shiki")).toBeVisible()
     await expect(page.locator("pre.shiki .line").first()).toBeVisible()
 
     await expect(page.getByRole("link", { name: "View on GitHub (matrix.py)" })).toHaveAttribute(
       "href",
-      `${REPO}/blob/main/Python/matrix.py`
+      `${REPO}/blob/main/python/math/matrix.py`
     )
     await expect(page.getByRole("link", { name: "Edit on GitHub (matrix.py)" })).toHaveAttribute(
       "href",
-      `${REPO}/edit/main/Python/matrix.py`
+      `${REPO}/edit/main/python/math/matrix.py`
     )
     await expect(page.getByRole("link", { name: "Raw (matrix.py)" })).toHaveAttribute(
       "href",
-      "https://raw.githubusercontent.com/diwas7777/CodesHub/main/Python/matrix.py"
+      "https://raw.githubusercontent.com/diwas7777/CodesHub/main/python/math/matrix.py"
     )
     await expect(page.getByText("Last updated")).toBeVisible()
 
@@ -106,29 +244,30 @@ test.describe("snippet page", () => {
     await expectAccessible(page)
   })
 
-  test("handles odd names and extensionless files", async ({ page }) => {
-    await page.goto("/cpp/radix-sort-cpp/")
-    await expect(page.getByRole("link", { name: "View on GitHub (Radix_sort.c++)" })).toHaveAttribute(
-      "href",
-      `${REPO}/blob/main/Cpp/Radix_sort.c%2B%2B`
+  test("titles and links come from file names", async ({ page }) => {
+    const file = trackedFiles("cpp/problems/").find((path) => path.includes("Leetcode-363"))
+    expect(file).toBeDefined()
+    await page.goto("/cpp/problems/leetcode-363-max-sum-of-rectangle-no-larger-than-k-cpp/")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Leetcode 363 Max Sum Of Rectangle No Larger Than K"
     )
     await expect(page.locator('pre.shiki[class*="github"]')).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: `View on GitHub (${file!.split("/").at(-1)})` })
+    ).toHaveAttribute("href", `${REPO}/blob/main/${file}`)
 
-    await page.goto("/c/full-pyramid/")
-    await expect(page.locator("pre.shiki")).toBeVisible()
-    await expect(page.getByRole("link", { name: "View on GitHub (full pyramid)" })).toHaveAttribute(
-      "href",
-      `${REPO}/blob/main/C/full%20pyramid`
-    )
-
-    await page.goto("/java/helpdeskapplicationtest-java/")
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Helpdesk Application Test")
+    await page.goto("/java/apps/helpdeskapplicationtests-java/")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Helpdesk Application Tests")
   })
 })
 
 test("code and project pages are accessible in dark mode", async ({ page }) => {
   await setTheme(page, "dark")
-  for (const path of ["/python/matrix-py/", "/javascript/fastify/", "/javascript/funny-car-project/"]) {
+  for (const path of [
+    "/python/math/matrix-py/",
+    "/javascript/apps/fastify-password-api/",
+    "/javascript/apps/funny-car-project/",
+  ]) {
     await page.goto(path)
     await expect(page.locator("html")).toHaveClass(/dark/)
     await expectAccessible(page)
@@ -137,7 +276,7 @@ test("code and project pages are accessible in dark mode", async ({ page }) => {
 
 test.describe("project pages", () => {
   test("small projects use keyboard-operable file tabs", async ({ page }) => {
-    await page.goto("/javascript/calculator/")
+    await page.goto("/javascript/apps/calculator/")
     const tabs = page.getByRole("tab")
     await expect(tabs).toHaveCount(5)
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
@@ -155,20 +294,22 @@ test.describe("project pages", () => {
   })
 
   test("large projects list files and never inline binaries", async ({ page }) => {
-    await page.goto("/javascript/snake-game-project/")
+    await page.goto("/javascript/games/snake-game-project/")
     await expect(page.getByRole("heading", { level: 1, name: "Snake Game Project" })).toBeVisible()
     const files = page.getByRole("navigation", { name: /Files in/ })
     // Contributors change this folder, so count from git rather than hard-coding a number.
-    const expected = trackedFileCount("Javascript/snake game project")
+    const expected = trackedFileCount("javascript/games/snake_game_project")
     expect(expected).toBeGreaterThan(6) // more than 6 files gets the sidebar layout
     await expect(files.getByRole("link")).toHaveCount(expected)
 
-    const music = page.locator('section[data-file="Javascript/snake game project/main_data/music/music.mp3"]')
+    const music = page.locator(
+      'section[data-file="javascript/games/snake_game_project/main_data/music/music.mp3"]'
+    )
     await expect(music).toContainText("is not shown here")
     await expect(music.locator("pre")).toHaveCount(0)
     await expect(music.getByRole("link", { name: "View on GitHub (music.mp3)" }).first()).toHaveAttribute(
       "href",
-      `${REPO}/blob/main/Javascript/snake%20game%20project/main_data/music/music.mp3`
+      `${REPO}/blob/main/javascript/games/snake_game_project/main_data/music/music.mp3`
     )
     await expectAccessible(page)
   })
@@ -196,10 +337,22 @@ test.describe("command palette", () => {
 
     await page.keyboard.press("ControlOrMeta+k")
     await expect(dialog).toBeVisible()
-    await page.keyboard.type("Python/matrix.py")
+    await page.keyboard.type("python/math/matrix.py")
     await expect(dialog.getByRole("option", { name: /Matrix/ }).first()).toBeVisible()
+    await expect(dialog.getByRole("option", { name: /Matrix/ }).first()).toContainText("Math")
     await page.keyboard.press("Enter")
-    await expect(page).toHaveURL(/\/python\/matrix-py\/$/)
+    await expect(page).toHaveURL(/\/python\/math\/matrix-py\/$/)
+  })
+
+  test("finds topics and entries by topic name", async ({ page }) => {
+    await page.goto("/")
+    await page.keyboard.press("ControlOrMeta+k")
+    const dialog = page.getByRole("dialog", { name: "Search CodesHub" })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.type("dynamic programming")
+    await expect(dialog.getByRole("option").first()).toContainText("Dynamic programming")
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(/\/topics\/dynamic-programming\/$/)
   })
 
   test("opens from the search button and closes with Escape", async ({ page }) => {
@@ -254,7 +407,11 @@ test("search index and sitemap are generated", async ({ request }) => {
   const index = await (await request.get("/search-index.json")).json()
   expect(index.languages).toHaveLength(11)
   expect(index.entries.length).toBeGreaterThan(200)
+  expect(index.topics.map((topic: { slug: string }) => topic.slug)).toContain("sorting")
+  const matrix = index.entries.find((entry: { path: string }) => entry.path === "python/math/matrix.py")
+  expect(matrix).toMatchObject({ topic: "math", url: "/python/math/matrix-py/", language: "python" })
   const sitemap = await (await request.get("/sitemap-0.xml")).text()
-  expect(sitemap).toContain("https://codeshub.diwas.info.np/python/matrix-py/")
+  expect(sitemap).toContain("https://codeshub.diwas.info.np/python/math/matrix-py/")
+  expect(sitemap).toContain("https://codeshub.diwas.info.np/topics/sorting/")
   expect(sitemap).not.toContain("/404")
 })

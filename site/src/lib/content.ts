@@ -3,9 +3,10 @@
  * `git log` pass. Nothing here depends on file mtimes or the clock, so
  * the same commit always produces the same site.
  *
- * - A file directly inside a language folder is a **snippet**.
- * - Each subfolder of a language folder is a **project**; all files
- *   below it (recursively) belong to that project.
+ * Inside a language folder, `<topic>/<file>` is a **snippet** and
+ * `<topic>/<folder>/` is a **project** with every file below it. Topics
+ * come from `.github/topics.json`. Files outside a known topic folder go
+ * to the "other" topic (see `placeFile` in `topics.ts`).
  */
 import path from "node:path"
 
@@ -18,6 +19,7 @@ import {
   type HighlightLanguage,
   type Language,
 } from "@/languages"
+import { plural } from "@/lib/format"
 import { slugify, stripExtension, titleFromName } from "@/lib/names"
 import type { IndexEntry } from "@/lib/git-parse"
 import {
@@ -26,8 +28,15 @@ import {
   readBlobSizes,
   readBlobs,
   readHistory,
+  readTrackedFile,
   type Commit,
 } from "@/lib/repo"
+import { OTHER_TOPIC, parseTopics, placeFile, type Topic } from "@/lib/topics"
+
+export type { Topic } from "@/lib/topics"
+
+/** Where the topic list lives, relative to the repository root. */
+export const TOPICS_FILE = ".github/topics.json"
 
 /** Files larger than this are linked, never inlined. */
 export const MAX_INLINE_BYTES = 200 * 1024
@@ -49,9 +58,9 @@ export interface FileHistory {
 export type SkipReason = "binary" | "too-large" | "unreadable"
 
 export interface SourceFile {
-  /** Repository-relative path, e.g. `Javascript/Calculator/index.html`. */
+  /** Repository-relative path, e.g. `javascript/Calculator/index.html`. */
   path: string
-  /** Path relative to the snippet's language folder or the project folder. */
+  /** Path relative to the snippet's topic folder or the project folder. */
   relativePath: string
   name: string
   /** Lower-cased extension without the dot, or `""`. */
@@ -69,6 +78,7 @@ export interface SourceFile {
 
 interface EntryBase {
   language: Language
+  topic: Topic
   slug: string
   title: string
   /** Repository-relative path of the file or folder. */
@@ -90,9 +100,28 @@ export interface Project extends EntryBase {
 
 export type Entry = Snippet | Project
 
+/** One topic's entries within a language. */
+export interface TopicSection {
+  topic: Topic
+  entries: Entry[]
+}
+
 export interface LanguageGroup {
   language: Language
+  /** Every entry, in topic order and then by title. */
   entries: Entry[]
+  /** The same entries grouped by topic, in `topics.json` order; "Other" comes last. */
+  sections: TopicSection[]
+  snippetCount: number
+  projectCount: number
+}
+
+/** One topic's entries across languages. */
+export interface TopicGroup {
+  topic: Topic
+  entries: Entry[]
+  /** The same entries grouped by language, in `languages.ts` order. */
+  languages: { language: Language; entries: Entry[] }[]
   snippetCount: number
   projectCount: number
 }
@@ -107,8 +136,17 @@ export interface RecentCommit {
 
 export interface Content {
   groups: LanguageGroup[]
+  /** Topics that have at least one entry, in `topics.json` order; "Other" comes last. */
+  topics: TopicGroup[]
   entries: Entry[]
-  stats: { languages: number; snippets: number; projects: number; files: number; contributors: number }
+  stats: {
+    languages: number
+    topics: number
+    snippets: number
+    projects: number
+    files: number
+    contributors: number
+  }
   recent: RecentCommit[]
   /** Files that could not be shown inline, with the reason. */
   skipped: { path: string; reason: SkipReason }[]
@@ -142,31 +180,48 @@ function buildContent(): Content {
   const commits = readHistory().filter((commit) => !isExcludedCommit(commit))
   const histories = collectFileHistories(commits)
 
-  const snippetFiles = new Map<Language, IndexEntry[]>()
-  const projectFiles = new Map<string, { language: Language; folder: string; files: IndexEntry[] }>()
+  const topicList = loadTopics()
+  const topicBySlug = new Map(topicList.map((topic) => [topic.slug, topic]))
+  const topicOrder = [...topicList, OTHER_TOPIC]
+  const topicSlugs = new Set(topicBySlug.keys())
+
+  interface SnippetFile {
+    language: Language
+    topic: Topic
+    name: string
+    entry: IndexEntry
+  }
+  interface ProjectFolder {
+    language: Language
+    topic: Topic
+    folder: string
+    files: { entry: IndexEntry; relativePath: string }[]
+  }
+  const snippetFiles: SnippetFile[] = []
+  const projectFolders = new Map<string, ProjectFolder>()
 
   for (const entry of listTrackedFiles()) {
     const segments = entry.path.split("/")
     if (segments.length < 2) continue
     const language = languageForFolder(segments[0])
     if (!language) continue
-    if (segments.length === 2) {
-      const list = snippetFiles.get(language) ?? []
-      list.push(entry)
-      snippetFiles.set(language, list)
-    } else {
-      const folder = `${segments[0]}/${segments[1]}`
-      const project = projectFiles.get(folder) ?? { language, folder, files: [] }
-      project.files.push(entry)
-      projectFiles.set(folder, project)
+    const place = placeFile(segments.slice(1), topicSlugs)
+    const topic = topicBySlug.get(place.topic) ?? OTHER_TOPIC
+    if (place.kind === "snippet") {
+      snippetFiles.push({ language, topic, name: place.name, entry })
+      continue
     }
+    const folder = [segments[0], ...place.folder].join("/")
+    const project = projectFolders.get(folder) ?? { language, topic, folder, files: [] }
+    project.files.push({ entry, relativePath: place.relativePath })
+    projectFolders.set(folder, project)
   }
 
   // Read committed contents straight from git objects: sizes for every
   // file, bytes only for files that may be inlined.
   const published = [
-    ...[...snippetFiles.values()].flat(),
-    ...[...projectFiles.values()].flatMap((p) => p.files),
+    ...snippetFiles.map((snippet) => snippet.entry),
+    ...[...projectFolders.values()].flatMap((project) => project.files.map((file) => file.entry)),
   ]
   const sizes = readBlobSizes([...new Set(published.map((entry) => entry.blob))])
   const blobs = readBlobs([
@@ -185,34 +240,34 @@ function buildContent(): Content {
 
   const skipped: Content["skipped"] = []
   const groups: LanguageGroup[] = []
+  const rank = new Map(topicOrder.map((topic, index) => [topic, index]))
 
   for (const language of LANGUAGES) {
     const entries: Entry[] = []
 
-    for (const indexEntry of snippetFiles.get(language) ?? []) {
-      const filePath = indexEntry.path
-      const name = path.posix.basename(filePath)
-      const file = load(indexEntry, name, language)
-      if (file.skipped) skipped.push({ path: filePath, reason: file.skipped })
+    for (const snippet of snippetFiles) {
+      if (snippet.language !== language) continue
+      const file = load(snippet.entry, snippet.name, language)
+      if (file.skipped) skipped.push({ path: file.path, reason: file.skipped })
       entries.push({
         kind: "snippet",
         language,
-        slug: slugify(name),
-        title: titleFromName(name),
-        path: filePath,
+        topic: snippet.topic,
+        slug: slugify(snippet.name),
+        title: titleFromName(snippet.name),
+        path: file.path,
         url: "",
         history: file.history,
         file,
       })
     }
 
-    for (const project of projectFiles.values()) {
+    for (const project of projectFolders.values()) {
       if (project.language !== language) continue
       const folderName = path.posix.basename(project.folder)
-      const files = project.files.map((indexEntry) => {
-        const relativePath = indexEntry.path.slice(project.folder.length + 1)
-        const file = load(indexEntry, relativePath, language)
-        if (file.skipped) skipped.push({ path: indexEntry.path, reason: file.skipped })
+      const files = project.files.map(({ entry, relativePath }) => {
+        const file = load(entry, relativePath, language)
+        if (file.skipped) skipped.push({ path: entry.path, reason: file.skipped })
         return file
       })
       files.sort(compareProjectFiles)
@@ -223,6 +278,7 @@ function buildContent(): Content {
       entries.push({
         kind: "project",
         language,
+        topic: project.topic,
         slug: slugify(folderName),
         title: titleFromName(folderName),
         path: project.folder,
@@ -236,21 +292,49 @@ function buildContent(): Content {
       if (!entry.slug) {
         throw new Error(`[codeshub] Could not derive a URL slug from "${entry.path}". Please rename it.`)
       }
-      entry.url = `/${language.slug}/${entry.slug}/`
+      entry.url = `/${language.slug}/${entry.topic.slug}/${entry.slug}/`
     }
-    assertUnique(
-      entries.map((entry) => ({ key: entry.slug, path: entry.path })),
-      `/${language.slug}/`
-    )
+    for (const topic of topicOrder) {
+      assertUnique(
+        entries
+          .filter((entry) => entry.topic === topic)
+          .map((entry) => ({ key: entry.slug, path: entry.path })),
+        `/${language.slug}/${topic.slug}/`
+      )
+    }
 
     entries.sort(
       (a, b) =>
-        a.title.localeCompare(b.title, "en", { sensitivity: "base" }) || a.path.localeCompare(b.path, "en")
+        (rank.get(a.topic) ?? 0) - (rank.get(b.topic) ?? 0) ||
+        a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
+        a.path.localeCompare(b.path, "en")
     )
     if (entries.length === 0) continue
     groups.push({
       language,
       entries,
+      sections: topicOrder
+        .map((topic) => ({ topic, entries: entries.filter((entry) => entry.topic === topic) }))
+        .filter((section) => section.entries.length > 0),
+      snippetCount: entries.filter((entry) => entry.kind === "snippet").length,
+      projectCount: entries.filter((entry) => entry.kind === "project").length,
+    })
+  }
+
+  const topics: TopicGroup[] = []
+  for (const topic of topicOrder) {
+    const languages = groups
+      .map((group) => ({
+        language: group.language,
+        entries: group.sections.find((section) => section.topic === topic)?.entries ?? [],
+      }))
+      .filter((group) => group.entries.length > 0)
+    const entries = languages.flatMap((group) => group.entries)
+    if (entries.length === 0) continue
+    topics.push({
+      topic,
+      entries,
+      languages,
       snippetCount: entries.filter((entry) => entry.kind === "snippet").length,
       projectCount: entries.filter((entry) => entry.kind === "project").length,
     })
@@ -265,9 +349,11 @@ function buildContent(): Content {
 
   return {
     groups,
+    topics,
     entries,
     stats: {
       languages: groups.length,
+      topics: topics.filter((group) => group.topic !== OTHER_TOPIC).length,
       snippets: entries.filter((entry) => entry.kind === "snippet").length,
       projects: entries.filter((entry) => entry.kind === "project").length,
       files: entries.reduce((sum, entry) => sum + (entry.kind === "snippet" ? 1 : entry.files.length), 0),
@@ -276,6 +362,15 @@ function buildContent(): Content {
     recent: recentCommits(commits, entryForPath),
     skipped,
   }
+}
+
+/** Reads and validates `.github/topics.json` from the git index. */
+function loadTopics(): Topic[] {
+  const json = readTrackedFile(TOPICS_FILE)
+  if (json === undefined) {
+    throw new Error(`[codeshub] ${TOPICS_FILE} is missing. The site needs it to group snippets by topic.`)
+  }
+  return parseTopics(json, TOPICS_FILE)
 }
 
 /** Fails the build with a clear message when two paths map to the same URL or anchor. */
@@ -447,7 +542,23 @@ function recentCommits(commits: Commit[], entryForPath: Map<string, Entry>, limi
   return recent
 }
 
-/** Entries before and after the given one in its language, for prev/next links. */
+/** Short facts for a list row: "42 lines", "5 files" or "binary". */
+export function entryDetail(entry: Entry): string {
+  if (entry.kind === "project") return plural(entry.files.length, "file")
+  return entry.file.skipped ? "binary" : plural(entry.file.lines, "line")
+}
+
+/** Summary such as "12 snippets and 2 projects". */
+export function countSummary(counts: { snippetCount: number; projectCount: number }): string {
+  return [
+    plural(counts.snippetCount, "snippet"),
+    counts.projectCount > 0 ? plural(counts.projectCount, "project") : undefined,
+  ]
+    .filter(Boolean)
+    .join(" and ")
+}
+
+/** Entries before and after the given one in its language, in topic order, for prev/next links. */
 export function neighbours(entry: Entry): { previous?: Entry; next?: Entry } {
   const group = getContent().groups.find((candidate) => candidate.language === entry.language)
   const index = group?.entries.indexOf(entry) ?? -1

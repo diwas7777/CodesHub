@@ -30,17 +30,17 @@ jobs:
         uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
         with:
           issue_message: |
-            👋 Welcome to CodesHub, and thanks for opening your first issue!
+            Welcome to CodesHub, and thanks for opening your first issue!
 
             - **Want to write this snippet yourself?** Say so in a comment and wait until a maintainer assigns the issue to you before you open a pull request. Claiming first means two people don't build the same thing.
-            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains which folder your file goes in and how to name it.
+            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains which language and topic folder your file goes in, such as `python/sorting/`, and how to name it.
 
             Maintainers aim to reply within a week.
           pr_message: |
-            👋 Thanks for your first pull request to CodesHub!
+            Thanks for your first pull request to CodesHub!
 
-            - **Automated checks** run on every pull request. They look for files in the wrong folder, compiled programs, empty files, secrets and code that doesn't compile. If a check fails, open its **Details** link: the summary says what's wrong and how to fix it.
+            - **Automated checks** run on every pull request. They look for files outside a topic folder, compiled programs, empty files, secrets and code that doesn't compile. If a check fails, open its **Details** link. The summary says what's wrong and how to fix it.
             - **Link an issue** by adding `Closes #<number>` to the description. Next time, comment on the issue and wait to be assigned before you start, so nobody duplicates your work.
             - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) has the details, including how to run the checks on your own computer.
 
-            Maintainers aim to reply within a week. Thanks for contributing!
+            Maintainers aim to reply within a week.

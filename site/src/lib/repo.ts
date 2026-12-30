@@ -8,6 +8,7 @@ import { realpathSync } from "node:fs"
 import path from "node:path"
 
 import { parseBatch, parseBatchCheck, parseLsFilesStage, type IndexEntry } from "@/lib/git-parse"
+import { FIELD, RECORD, followRenames, parseLog } from "@/lib/history"
 import { encodePath } from "@/lib/names"
 
 export const REPO = {
@@ -63,6 +64,17 @@ export function listTrackedFiles(): IndexEntry[] {
   return parseLsFilesStage(git(["ls-files", "-s", "-z"])).sort((a, b) => a.path.localeCompare(b.path, "en"))
 }
 
+/**
+ * Contents of one tracked file as staged in the git index, the same
+ * version `listTrackedFiles` lists. Undefined when git doesn't track it
+ * as a regular file.
+ */
+export function readTrackedFile(filePath: string): string | undefined {
+  const [entry] = parseLsFilesStage(git(["ls-files", "-s", "-z", "--", filePath]))
+  if (!entry || entry.path !== filePath) return undefined
+  return readBlobs([entry.blob]).get(entry.blob)?.toString("utf8")
+}
+
 /** Sizes in bytes of the given blobs, from one `git cat-file --batch-check`. */
 export function readBlobSizes(blobs: string[]): Map<string, number> {
   if (blobs.length === 0) return new Map()
@@ -82,69 +94,28 @@ export interface Commit {
   /** Committer date, ISO 8601. */
   date: string
   subject: string
+  /**
+   * Paths at HEAD of the files whose contents this commit changed. Renames
+   * are followed (see `followRenames`), and pure renames are left out.
+   */
   files: string[]
-}
-
-const RECORD = "\x1e"
-const FIELD = "\x1f"
-
-/** Unquotes a path that git printed in C-style quotes (only happens for control characters). */
-function unquote(line: string): string {
-  if (!line.startsWith('"') || !line.endsWith('"')) return line
-  const bytes: number[] = []
-  const body = line.slice(1, -1)
-  for (let i = 0; i < body.length; i++) {
-    const char = body[i]
-    if (char !== "\\") {
-      bytes.push(...Buffer.from(char, "utf8"))
-      continue
-    }
-    const next = body[++i]
-    if (/[0-7]/.test(next)) {
-      bytes.push(Number.parseInt(body.slice(i, i + 3), 8))
-      i += 2
-    } else {
-      const escapes: Record<string, number> = {
-        n: 10,
-        t: 9,
-        r: 13,
-        '"': 34,
-        "\\": 92,
-        a: 7,
-        b: 8,
-        f: 12,
-        v: 11,
-      }
-      bytes.push(escapes[next] ?? next.charCodeAt(0))
-    }
-  }
-  return Buffer.from(bytes).toString("utf8")
 }
 
 /**
  * Every non-merge commit reachable from HEAD, newest first, with the
- * files it touched. One `git log` call for the whole build.
+ * files it changed. One `git log` call for the whole build.
  */
 export function readHistory(): Commit[] {
   const output = git([
     "log",
     "--no-merges",
-    "--name-only",
+    "--name-status",
+    "-M",
     `--format=${RECORD}%H${FIELD}%aN${FIELD}%aE${FIELD}%cI${FIELD}%s`,
   ])
-  const commits: Commit[] = []
-  for (const record of output.split(RECORD)) {
-    if (!record.trim()) continue
-    const [header, ...rest] = record.split("\n")
-    const [sha, author, email, date, subject] = header.split(FIELD)
-    const files = rest
-      .map((line) => line.trimEnd())
-      .filter(Boolean)
-      .map(unquote)
-    // Normalise to UTC so dates from different time zones compare as strings.
-    commits.push({ sha, author, email, date: new Date(date).toISOString(), subject, files })
-  }
-  return commits
+  const commits = parseLog(output)
+  const files = followRenames(commits)
+  return commits.map(({ changes: _changes, ...commit }, index) => ({ ...commit, files: files[index] }))
 }
 
 /** True when the repository has no history (e.g. a shallow CI clone was used by mistake). */
@@ -162,6 +133,8 @@ export const github = {
   history: (filePath: string) => `${REPO.url}/commits/${REPO.branch}/${encodePath(filePath)}`,
   newFile: (folderPath: string) => `${REPO.url}/new/${REPO.branch}/${encodePath(folderPath)}`,
   contributing: `${REPO.url}/blob/main/CONTRIBUTING.md`,
+  /** The guide's section on topic folders and file names. */
+  whereToPutFiles: `${REPO.url}/blob/main/CONTRIBUTING.md#2-where-to-put-your-file`,
   goodFirstIssues: `${REPO.url}/issues?q=${encodeURIComponent('is:issue is:open label:"good first issue"')}`,
   issues: `${REPO.url}/issues`,
   pulls: `${REPO.url}/pulls`,

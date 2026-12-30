@@ -3,43 +3,43 @@
 
 "lang: C":
   - changed-files:
-      - any-glob-to-any-file: "C/**"
+      - any-glob-to-any-file: "c/**"
 
 "lang: C++":
   - changed-files:
-      - any-glob-to-any-file: "Cpp/**"
+      - any-glob-to-any-file: "cpp/**"
 
 "lang: C#":
   - changed-files:
-      - any-glob-to-any-file: "Csharp/**"
+      - any-glob-to-any-file: "csharp/**"
 
 "lang: Go":
   - changed-files:
-      - any-glob-to-any-file: "Go/**"
+      - any-glob-to-any-file: "go/**"
 
 "lang: HTML":
   - changed-files:
-      - any-glob-to-any-file: "Html/**"
+      - any-glob-to-any-file: "html/**"
 
 "lang: Java":
   - changed-files:
-      - any-glob-to-any-file: "Java/**"
+      - any-glob-to-any-file: "java/**"
 
 "lang: JavaScript":
   - changed-files:
-      - any-glob-to-any-file: "Javascript/**"
+      - any-glob-to-any-file: "javascript/**"
 
 "lang: PHP":
   - changed-files:
-      - any-glob-to-any-file: "PHP/**"
+      - any-glob-to-any-file: "php/**"
 
 "lang: Python":
   - changed-files:
-      - any-glob-to-any-file: "Python/**"
+      - any-glob-to-any-file: "python/**"
 
 "lang: Rust":
   - changed-files:
-      - any-glob-to-any-file: "Rust/**"
+      - any-glob-to-any-file: "rust/**"
 
 "lang: TypeScript":
   - changed-files:

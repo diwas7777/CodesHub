@@ -33,7 +33,7 @@ export interface Language {
 
 export const LANGUAGES: readonly Language[] = [
   {
-    folder: "C",
+    folder: "c",
     name: "C",
     slug: "c",
     label: "C",
@@ -42,7 +42,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "c",
   },
   {
-    folder: "Cpp",
+    folder: "cpp",
     name: "C++",
     slug: "cpp",
     label: "C++",
@@ -59,7 +59,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "cpp",
   },
   {
-    folder: "Csharp",
+    folder: "csharp",
     name: "C#",
     slug: "csharp",
     label: "C#",
@@ -68,7 +68,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "csharp",
   },
   {
-    folder: "Go",
+    folder: "go",
     name: "Go",
     slug: "go",
     label: "Go",
@@ -77,7 +77,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "go",
   },
   {
-    folder: "Html",
+    folder: "html",
     name: "HTML",
     slug: "html",
     label: "HTML",
@@ -86,7 +86,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "html",
   },
   {
-    folder: "Java",
+    folder: "java",
     name: "Java",
     slug: "java",
     label: "Java",
@@ -95,7 +95,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "java",
   },
   {
-    folder: "Javascript",
+    folder: "javascript",
     name: "JavaScript",
     slug: "javascript",
     label: "JS",
@@ -104,7 +104,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "javascript",
   },
   {
-    folder: "PHP",
+    folder: "php",
     name: "PHP",
     slug: "php",
     label: "PHP",
@@ -113,7 +113,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "php",
   },
   {
-    folder: "Python",
+    folder: "python",
     name: "Python",
     slug: "python",
     label: "Py",
@@ -122,7 +122,7 @@ export const LANGUAGES: readonly Language[] = [
     fallback: "python",
   },
   {
-    folder: "Rust",
+    folder: "rust",
     name: "Rust",
     slug: "rust",
     label: "Rs",

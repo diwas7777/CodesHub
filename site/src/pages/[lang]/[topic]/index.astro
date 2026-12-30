@@ -1,0 +1,81 @@
+---
+import type { GetStaticPaths } from "astro"
+import { ArrowRightIcon, ExternalLinkIcon, FilePlusIcon } from "lucide-react"
+
+import Breadcrumbs from "@/components/Breadcrumbs.astro"
+import EntryList from "@/components/EntryList.astro"
+import LanguageIcon from "@/components/LanguageIcon.astro"
+import { buttonVariants } from "@/components/ui/button"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { countSummary, getContent, type Entry } from "@/lib/content"
+import { github } from "@/lib/repo"
+import { OTHER_TOPIC, type Topic } from "@/lib/topics"
+import type { Language } from "@/languages"
+
+export const getStaticPaths = (() =>
+  getContent().groups.flatMap(({ language, sections }) =>
+    sections.map(({ topic, entries }) => ({
+      params: { lang: language.slug, topic: topic.slug },
+      props: { language, topic, entries },
+    }))
+  )) satisfies GetStaticPaths
+
+interface Props {
+  language: Language
+  topic: Topic
+  entries: Entry[]
+}
+
+const { language, topic, entries } = Astro.props
+const summary = countSummary({
+  snippetCount: entries.filter((entry) => entry.kind === "snippet").length,
+  projectCount: entries.filter((entry) => entry.kind === "project").length,
+})
+const isOther = topic === OTHER_TOPIC
+const folder = isOther ? language.folder : `${language.folder}/${topic.slug}`
+const description = isOther
+  ? `${language.name} files on CodesHub that are not in a topic folder yet.`
+  : `${summary} about ${topic.name.toLowerCase()} in ${language.name}. ${topic.description}`
+---
+
+<BaseLayout
+  title={`${topic.name} in ${language.name}`}
+  description={description}
+  activeLanguage={language.slug}
+>
+  <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <Breadcrumbs items={[{ label: language.name, href: `/${language.slug}/` }, { label: topic.name }]} />
+    <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex items-center gap-4">
+        <LanguageIcon language={language} size="lg" />
+        <div class="flex flex-col gap-1">
+          <h1 class="text-3xl font-semibold tracking-tight">
+            {topic.name} in {language.name}
+          </h1>
+          <p class="text-muted-foreground">{summary}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {!isOther && (
+          <a href={github.newFile(folder)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+            <FilePlusIcon aria-hidden="true" />
+            Add a snippet
+          </a>
+        )}
+        <a href={github.tree(folder)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+          <ExternalLinkIcon aria-hidden="true" />
+          View folder on GitHub
+        </a>
+      </div>
+    </header>
+    <p class="max-w-3xl text-muted-foreground">{topic.description}</p>
+    <EntryList entries={entries} label={`${topic.name} in ${language.name}`} />
+    <a
+      href={`/topics/${topic.slug}/`}
+      class="inline-flex items-center gap-1.5 self-start text-sm font-medium underline-offset-4 hover:underline"
+    >
+      {topic.name} in every language
+      <ArrowRightIcon className="size-4" aria-hidden="true" />
+    </a>
+  </div>
+</BaseLayout>

@@ -1,4 +1,4 @@
-import { CornerDownLeftIcon, FileCodeIcon, FolderIcon } from "lucide-react"
+import { CornerDownLeftIcon, FileCodeIcon, FolderIcon, LayoutGridIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
@@ -126,6 +126,12 @@ export default function CommandMenu() {
     }
   }, [open])
 
+  const topicNames = useMemo(
+    () =>
+      new Map(state.status === "ready" ? state.index.topics.map((topic) => [topic.slug, topic.name]) : []),
+    [state]
+  )
+
   const grouped = useMemo(() => {
     if (state.status !== "ready") return []
     const byLanguage = new Map<string, SearchEntry[]>()
@@ -160,16 +166,18 @@ export default function CommandMenu() {
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Search CodesHub</DialogTitle>
-          <DialogDescription>Search snippets and projects by title, language or path.</DialogDescription>
+          <DialogDescription>
+            Search snippets and projects by title, language, topic or path.
+          </DialogDescription>
         </DialogHeader>
         <Command loop filter={scoreEntry} className="**:data-[slot=command-input-wrapper]:p-2">
-          <CommandInput placeholder="Search snippets, projects and languages…" aria-label="Search" />
+          <CommandInput placeholder="Search snippets, projects, topics and languages…" aria-label="Search" />
           <CommandList className="max-h-[min(60vh,26rem)] scroll-pb-2">
             <CommandEmpty>
               {state.status === "ready"
                 ? "No results found."
                 : state.status === "error"
-                  ? "Couldn’t load the search index. Check your connection and try again."
+                  ? "Couldn't load the search index. Check your connection and try again."
                   : "Loading…"}
             </CommandEmpty>
             {state.status === "ready" && (
@@ -196,13 +204,35 @@ export default function CommandMenu() {
                     </CommandItem>
                   ))}
                 </CommandGroup>
+                <CommandGroup heading="Topics" className="border-t">
+                  {state.index.topics.map((topic) => (
+                    <CommandItem
+                      key={topic.slug}
+                      value={`topic:${topic.slug}`}
+                      keywords={[topic.name, topic.slug, "topic"]}
+                      onSelect={() => go(`/topics/${topic.slug}/`)}
+                    >
+                      <LayoutGridIcon aria-hidden="true" className="text-muted-foreground" />
+                      <span>{topic.name}</span>
+                      <CommandShortcut className="font-mono tracking-normal tabular-nums">
+                        {topic.count}
+                      </CommandShortcut>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
                 {grouped.map(({ language, entries }) => (
                   <CommandGroup key={language.slug} heading={language.name} className="border-t">
                     {entries.map((entry) => (
                       <CommandItem
                         key={entry.url}
                         value={entry.url}
-                        keywords={[entry.title, language.name, entry.path, ...(entry.files ?? [])]}
+                        keywords={[
+                          entry.title,
+                          language.name,
+                          topicNames.get(entry.topic) ?? entry.topic,
+                          entry.path,
+                          ...(entry.files ?? []),
+                        ]}
                         onSelect={() => go(entry.url)}
                       >
                         {entry.kind === "project" ? (
@@ -211,6 +241,9 @@ export default function CommandMenu() {
                           <FileCodeIcon aria-hidden="true" className="text-muted-foreground" />
                         )}
                         <span className="truncate">{entry.title}</span>
+                        <span className="shrink-0 rounded-full border px-1.5 text-[11px] leading-4 text-muted-foreground">
+                          {topicNames.get(entry.topic) ?? entry.topic}
+                        </span>
                         <CommandShortcut className="max-w-[45%] truncate font-mono tracking-normal">
                           {entry.path}
                         </CommandShortcut>

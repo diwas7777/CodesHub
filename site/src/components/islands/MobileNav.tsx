@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 
 interface Props {
   languages: { name: string; slug: string; count: number }[]
+  /** Slug of the current language, or "topics" on the topic pages. */
   active?: string
 }
 
@@ -30,9 +31,9 @@ export default function MobileNav({ languages, active }: Props) {
       <SheetContent side="left" className="w-72 gap-0 p-0">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle>CodesHub</SheetTitle>
-          <SheetDescription>Browse snippets by language.</SheetDescription>
+          <SheetDescription>Browse snippets by topic or by language.</SheetDescription>
         </SheetHeader>
-        <nav aria-label="Languages" className="flex-1 overflow-y-auto px-3 py-3">
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-3">
           <ul className="flex flex-col gap-0.5">
             <li>
               <a
@@ -42,6 +43,19 @@ export default function MobileNav({ languages, active }: Props) {
                 Home
               </a>
             </li>
+            <li>
+              <a
+                href="/topics/"
+                aria-current={active === "topics" ? "page" : undefined}
+                className={cn(
+                  "flex items-center rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted hover:text-foreground",
+                  active === "topics" ? "bg-muted font-medium text-foreground" : "text-muted-foreground"
+                )}
+              >
+                Topics
+              </a>
+            </li>
+            <li aria-hidden="true" className="mx-2 my-1.5 border-t" />
             {languages.map((language) => {
               const current = language.slug === active
               return (
