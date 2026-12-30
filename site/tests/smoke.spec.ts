@@ -282,6 +282,16 @@ test("code and project pages are accessible in dark mode", async ({ page }) => {
   }
 })
 
+test("language and topic pages with logos are accessible in dark mode", async ({ page }) => {
+  await setTheme(page, "dark")
+  for (const path of ["/python/", "/c/sorting/", "/topics/", "/topics/sorting/"]) {
+    await page.goto(path)
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await expect(page.locator("[data-language-logo]").first()).toBeVisible()
+    await expectAccessible(page)
+  }
+})
+
 test.describe("project pages", () => {
   test("small projects use keyboard-operable file tabs", async ({ page }) => {
     await page.goto("/javascript/apps/calculator/")
