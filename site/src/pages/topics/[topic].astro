@@ -4,7 +4,7 @@ import { ArrowRightIcon } from "lucide-react"
 
 import Breadcrumbs from "@/components/Breadcrumbs.astro"
 import EntryList from "@/components/EntryList.astro"
-import LanguageIcon from "@/components/LanguageIcon.astro"
+import LanguageLogo from "@/components/LanguageLogo.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent, type TopicGroup } from "@/lib/content"
 import { plural } from "@/lib/format"
@@ -41,7 +41,7 @@ const summary = `${countSummary(group)} in ${plural(languages.length, "language"
                 href={`#language-${language.slug}`}
                 class="inline-flex h-8 items-center gap-2 rounded-full border bg-card px-3 text-sm transition-colors hover:bg-muted"
               >
-                <LanguageIcon language={language} size="dot" />
+                <LanguageLogo language={language} size="xs" />
                 {language.name}
                 <span class="font-mono text-xs text-muted-foreground tabular-nums">{entries.length}</span>
               </a>
@@ -62,7 +62,7 @@ const summary = `${countSummary(group)} in ${plural(languages.length, "language"
             id={`language-${language.slug}-heading`}
             class="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
           >
-            <LanguageIcon language={language} size="sm" />
+            <LanguageLogo language={language} size="sm" />
             {language.name}
             <span class="text-sm font-normal text-muted-foreground tabular-nums">{entries.length}</span>
           </h2>

@@ -6,6 +6,7 @@ import Logo from "@/components/Logo.astro"
 import SearchTrigger from "@/components/SearchTrigger.astro"
 import { buttonVariants } from "@/components/ui/button"
 import { getContent } from "@/lib/content"
+import { logoUrl } from "@/lib/logos"
 import { REPO } from "@/lib/repo"
 import { cn } from "@/lib/utils"
 
@@ -20,6 +21,8 @@ const navLanguages = groups.map((group) => ({
   name: group.language.name,
   slug: group.language.slug,
   count: group.entries.length,
+  logo: logoUrl(group.language),
+  logoTile: group.language.logoTile,
 }))
 ---
 

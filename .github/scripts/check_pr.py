@@ -923,11 +923,19 @@ LANG_NAMES = {
 }
 
 
+# The website has its own CI job that installs its dependencies and type-checks it.
+# Without its node_modules, tsc reports every import as an error, so skip it here.
+OWN_CI_LANGS = {"site": {"js", "ts"}}
+
+
 def compile_language(path: str) -> Optional[str]:
     ext = split_ext(basename(path))
     if ext == ".h":
         return "cpp" if top_level(path) == "cpp" else "c"
-    return COMPILE_LANG.get(ext)
+    lang = COMPILE_LANG.get(ext)
+    if lang in OWN_CI_LANGS.get(top_level(path) or "", set()):
+        return None
+    return lang
 
 
 def java_source_root(path: str, text: str) -> str:

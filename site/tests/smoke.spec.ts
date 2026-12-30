@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { expect, test } from "@playwright/test"
 
-import { expectAccessible, setTheme, waitForIsland } from "./helpers"
+import { duplicateIds, expectAccessible, setTheme, waitForIsland } from "./helpers"
 
 const REPO = "https://github.com/diwas7777/CodesHub"
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url))
@@ -53,6 +53,11 @@ test.describe("home page", () => {
 
       const languages = page.getByRole("region", { name: "Languages" }).getByRole("link")
       await expect(languages).toHaveCount(11)
+      // Every card shows its language's logo as an inline SVG.
+      for (const card of await languages.all()) {
+        await expect(card.locator("[data-language-logo] > svg")).toBeVisible()
+      }
+      expect(await duplicateIds(page)).toEqual([])
       // Non-language folders are never published.
       for (const folder of ["bash", "guide", "postfix", "sieve", "docs"]) {
         await expect(page.locator(`a[href="/${folder}/"]`)).toHaveCount(0)
@@ -167,6 +172,9 @@ test.describe("topic pages", () => {
     )
     const cards = page.getByTestId("topic-list").getByRole("link")
     await expect(cards).toHaveCount(expected.length)
+    // The logos are the only label for a topic's languages, so they have names.
+    await expect(cards.first().getByRole("img", { name: "Python" })).toBeVisible()
+    expect(await duplicateIds(page)).toEqual([])
     await expect(cards.first()).toHaveAttribute("href", `/topics/${expected[0].slug}/`)
     await expect(page.getByRole("link", { name: "Topics", exact: true }).first()).toHaveAttribute(
       "aria-current",
@@ -274,6 +282,16 @@ test("code and project pages are accessible in dark mode", async ({ page }) => {
   }
 })
 
+test("language and topic pages with logos are accessible in dark mode", async ({ page }) => {
+  await setTheme(page, "dark")
+  for (const path of ["/python/", "/c/sorting/", "/topics/", "/topics/sorting/"]) {
+    await page.goto(path)
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await expect(page.locator("[data-language-logo]").first()).toBeVisible()
+    await expectAccessible(page)
+  }
+})
+
 test.describe("project pages", () => {
   test("small projects use keyboard-operable file tabs", async ({ page }) => {
     await page.goto("/javascript/apps/calculator/")
@@ -328,6 +346,9 @@ test.describe("command palette", () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole("combobox")).toBeFocused()
     await expect(dialog.getByRole("option").first()).toBeVisible()
+    await expect(
+      dialog.getByRole("option", { name: "Python" }).locator('[data-language-logo="python"] img')
+    ).toBeVisible()
     await expectAccessible(page)
 
     await page.keyboard.type("radix sort")
@@ -403,11 +424,36 @@ test("unknown pages show the 404 page", async ({ page }) => {
   await expectAccessible(page)
 })
 
+test("icons, the web manifest and the social image are linked and served", async ({ page, request }) => {
+  await page.goto("/")
+  const head = page.locator("head")
+  await expect(head.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg")
+  await expect(head.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute("href", "/favicon.ico")
+  await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png")
+  await expect(head.locator('link[rel="manifest"]')).toHaveAttribute("href", "/site.webmanifest")
+  const ogImage = "https://codeshub.diwas.info.np/og-image.png"
+  await expect(head.locator('meta[property="og:image"]')).toHaveAttribute("content", ogImage)
+  await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage)
+  await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
+
+  const manifest = await (await request.get("/site.webmanifest")).json()
+  expect(manifest).toMatchObject({ name: "CodesHub", short_name: "CodesHub" })
+  for (const path of ["/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/og-image.png"]) {
+    expect((await request.get(path)).ok(), path).toBe(true)
+  }
+  for (const icon of manifest.icons as { src: string }[]) {
+    expect((await request.get(icon.src)).ok(), icon.src).toBe(true)
+  }
+})
+
 test("search index and sitemap are generated", async ({ request }) => {
   const index = await (await request.get("/search-index.json")).json()
   expect(index.languages).toHaveLength(11)
   expect(index.entries.length).toBeGreaterThan(200)
   expect(index.topics.map((topic: { slug: string }) => topic.slug)).toContain("sorting")
+  for (const language of index.languages) {
+    expect((await request.get(language.logo)).headers()["content-type"]).toContain("image/svg+xml")
+  }
   const matrix = index.entries.find((entry: { path: string }) => entry.path === "python/math/matrix.py")
   expect(matrix).toMatchObject({ topic: "math", url: "/python/math/matrix-py/", language: "python" })
   const sitemap = await (await request.get("/sitemap-0.xml")).text()

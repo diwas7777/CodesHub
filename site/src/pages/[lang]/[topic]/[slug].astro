@@ -4,7 +4,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, HistoryIcon } from "lu
 
 import Breadcrumbs from "@/components/Breadcrumbs.astro"
 import CodeFile from "@/components/CodeFile.astro"
-import LanguageIcon from "@/components/LanguageIcon.astro"
+import LanguageLogo from "@/components/LanguageLogo.astro"
 import ProjectFiles from "@/components/ProjectFiles.astro"
 import ProjectTabs from "@/components/ProjectTabs.astro"
 import { buttonVariants } from "@/components/ui/button"
@@ -85,7 +85,7 @@ const description =
     <header class="flex flex-col gap-5">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex min-w-0 items-start gap-4">
-          <LanguageIcon language={language} size="lg" class="mt-0.5" />
+          <LanguageLogo language={language} size="lg" class="mt-0.5" />
           <div class="flex min-w-0 flex-col gap-1.5">
             <h1 class="text-2xl font-semibold tracking-tight break-words sm:text-3xl">{entry.title}</h1>
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

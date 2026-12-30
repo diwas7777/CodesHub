@@ -1,4 +1,11 @@
 declare global {
+  namespace App {
+    interface Locals {
+      /** Logos rendered so far on this page, so each gets unique ids. */
+      logoCount?: number
+    }
+  }
+
   namespace Astro {
     interface ClientDirectives {
       /** Hydrate on hover, focus or tap; `"search"` adds the palette's shortcuts. See `src/directives/intent.ts`. */

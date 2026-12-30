@@ -93,7 +93,7 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
    - Nothing depends on file modification times or the current time, so the same commit always builds the same site.
    - This needs full history, so CI checks out with `fetch-depth: 0`. A shallow clone fails the build in CI and prints a warning locally.
 
-The site's only raw HTML injection is Shiki's output, which escapes the source it tokenises. Commit messages, names and paths are always rendered as text.
+The site injects raw HTML in two places. One is Shiki's output, which escapes the source it tokenises. The other is the language logos in `src/assets/languages/`, which are vendored SVG files that a unit test scans. Commit messages, names and paths are always rendered as text.
 
 ## Adding a language
 
@@ -104,14 +104,15 @@ The site's only raw HTML injection is Shiki's output, which escapes the source i
      folder: "Kotlin",           // exact folder name at the repo root
      name: "Kotlin",             // display name
      slug: "kotlin",             // URL segment: /kotlin/
-     label: "Kt",                // text on the language tile
-     color: "#a97bff",           // tile colour; text colour is picked for contrast
+     logo: "kotlin",             // src/assets/languages/kotlin.svg
      extensions: { kt: "kotlin", kts: "kotlin" }, // extension to Shiki grammar
      fallback: "kotlin",         // grammar for files without an extension
    },
    ```
 
    Grammars must be Shiki [bundled languages](https://shiki.style/languages). TypeScript checks this.
+
+   Add the logo as `src/assets/languages/<logo>.svg`. Use the coloured "original" icon from [devicon](https://github.com/devicons/devicon), list it in [`LICENSE.md`](src/assets/languages/LICENSE.md) there, and check that it has a `viewBox` and no scripts, event handlers or external references. `pnpm test:unit` checks this too. If the logo is too pale to read on white, set `logoTile: "dark"`.
 
 2. Add the folder (`"Kotlin/**"`) to both `paths` lists in [`.github/workflows/deploy-site.yml`](../.github/workflows/deploy-site.yml), so changes to it redeploy the site.
 3. Add the folder to `LANG_FOLDERS` in [`.github/scripts/check_pr.py`](../.github/scripts/check_pr.py), so the PR checker accepts files in it.
@@ -150,9 +151,10 @@ The theme (light, dark or system) is stored in `localStorage`. An inline script 
 ```text
 site/
 ├── astro.config.mjs        # site URL, trailing slashes, integrations, client:intent
-├── public/                 # CNAME, favicon, robots.txt (copied as-is)
+├── public/                 # CNAME, favicons, app icons, web manifest, Open Graph image, robots.txt (copied as-is)
 ├── src/
 │   ├── languages.ts        # the language allowlist
+│   ├── assets/languages/   # language logos (devicon, MIT), inlined at build time
 │   ├── lib/                # content model, topics, git access and history, highlighting, unit tests
 │   ├── directives/         # client:intent
 │   ├── layouts/            # BaseLayout: head, SEO, theme script, header, footer

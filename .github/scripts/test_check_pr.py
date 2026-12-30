@@ -92,6 +92,14 @@ class NameHelpers(unittest.TestCase):
         self.assertEqual(c.compile_language("typescript/a.ts"), "ts")
         self.assertIsNone(c.compile_language("python/README.md"))
 
+    def test_site_scripts_are_not_compiled_here(self):
+        # The site's own CI job type-checks it with its dependencies installed.
+        self.assertIsNone(c.compile_language("site/src/lib/content.ts"))
+        self.assertIsNone(c.compile_language("site/src/components/islands/CommandMenu.tsx"))
+        self.assertIsNone(c.compile_language("site/astro.config.mjs"))
+        self.assertEqual(c.compile_language("javascript/apps/site/app.js"), "js")
+        self.assertEqual(c.compile_language("site/tools/report.py"), "python")
+
 
 class Requirements(unittest.TestCase):
     def test_valid_lines(self):
@@ -584,6 +592,19 @@ class EndToEnd(unittest.TestCase):
             code = c.main(["--repo", str(self.repo), "--base", "main", "--head", "pr", "--no-compile"])
         self.assertEqual(code, 2)
         self.assertIn(".github/topics.json", err.getvalue())
+
+    def test_site_files_skip_the_syntax_checks_but_not_the_policy_checks(self):
+        self.git("checkout", "-q", "main")
+        self.write("site/package.json", "{}\n")
+        self.commit()
+        self.git("checkout", "-q", "-B", "pr")
+        self.write("site/src/lib/page.ts", 'import { defineConfig } from "astro/config"\nexport const = 1\n')
+        self.write("site/astro.config.mjs", "export default {\n")
+        self.write("site/.env", "KEY=1\n")
+        self.commit()
+        code, report = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertEqual({(f["path"], f["rule"]) for f in report["findings"]}, {("site/.env", "secret-file")})
 
     def test_only_changed_files_are_checked(self):
         self.write("python/basics/new.py", "x = 1\n")
