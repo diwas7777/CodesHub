@@ -72,6 +72,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
         }
         apply()
         media.addEventListener("change", apply)
+        // Search buttons show ⌘K; use Ctrl on everything but Apple platforms.
+        if (!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          document.addEventListener("DOMContentLoaded", () => {
+            for (const key of document.querySelectorAll("[data-mod-key]")) key.textContent = "Ctrl "
+          })
+        }
         window.addEventListener("storage", (event) => event.key === "theme" && apply())
       })()
     </script>
@@ -90,6 +96,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
       </main>
       <SiteFooter />
     </div>
-    <CommandMenu client:idle />
+    <CommandMenu client:intent="search" />
   </body>
 </html>

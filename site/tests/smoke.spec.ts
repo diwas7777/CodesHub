@@ -87,7 +87,7 @@ test.describe("snippet page", () => {
     )
     await expect(page.getByText("Last updated")).toBeVisible()
 
-    await waitForIsland(page, "CopyButton")
+    // The copy button hydrates on intent; a click before hydration is replayed.
     await page.getByTestId("copy-button").click()
     await expect(page.getByTestId("copy-button")).toHaveAttribute("data-status", "copied")
     await expect(page.getByRole("tooltip")).toContainText("Copied!")
@@ -165,8 +165,11 @@ test.describe("project pages", () => {
 test.describe("command palette", () => {
   test("opens with the keyboard, searches and navigates", async ({ page }) => {
     await page.goto("/")
-    await waitForIsland(page, "CommandMenu")
+    // No JavaScript framework is loaded until the user asks for something.
+    await expect(page.locator("astro-island[ssr]")).not.toHaveCount(0)
+    expect(await page.locator("astro-island:not([ssr])").count()).toBe(0)
 
+    // The first shortcut both loads the palette and opens it.
     await page.keyboard.press("ControlOrMeta+k")
     const dialog = page.getByRole("dialog", { name: "Search CodesHub" })
     await expect(dialog).toBeVisible()
@@ -189,7 +192,6 @@ test.describe("command palette", () => {
 
   test("opens from the search button and closes with Escape", async ({ page }) => {
     await page.goto("/python/")
-    await waitForIsland(page, "CommandMenu")
     const trigger = page.locator("header [data-search-trigger]")
     await trigger.click()
     const dialog = page.getByRole("dialog", { name: "Search CodesHub" })
@@ -205,10 +207,10 @@ test.describe("theme toggle", () => {
   test("switches theme and remembers it without a flash", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" })
     await page.goto("/")
-    await waitForIsland(page, "ThemeToggle")
     const html = page.locator("html")
     await expect(html).not.toHaveClass(/dark/)
 
+    // The toggle hydrates on intent; the first click is replayed once it has.
     await page.getByRole("button", { name: "Change theme" }).click()
     await expect(page.getByRole("menu")).toBeVisible()
     await page.getByRole("menuitemradio", { name: "Dark" }).click()
@@ -220,7 +222,6 @@ test.describe("theme toggle", () => {
     await page.waitForSelector("body", { state: "attached" })
     await expect(html).toHaveClass(/dark/)
 
-    await waitForIsland(page, "ThemeToggle")
     await page.getByRole("button", { name: "Change theme" }).click()
     await expect(page.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute("aria-checked", "true")
     await page.getByRole("menuitemradio", { name: "System" }).click()

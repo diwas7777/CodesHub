@@ -12,8 +12,23 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { scoreEntry, type SearchEntry, type SearchIndex } from "@/lib/search"
 
-type LoadState =
-  { status: "idle" | "loading" } | { status: "ready"; index: SearchIndex } | { status: "error" }
+type LoadState = { status: "loading" } | { status: "ready"; index: SearchIndex } | { status: "error" }
+
+/** Element that had focus when the palette was requested, to restore on close. */
+function focusedElement(): HTMLElement | null {
+  const focused = document.activeElement
+  return focused instanceof HTMLElement && focused !== document.body ? focused : null
+}
+
+/**
+ * `client:intent="search"` hydrates this island when the user asks for
+ * search and sets a flag if it should open straight away.
+ */
+function takePendingOpen(): boolean {
+  if (typeof window === "undefined" || !window.__codeshubOpenSearch) return false
+  window.__codeshubOpenSearch = false
+  return true
+}
 
 function isEditable(target: EventTarget | null): boolean {
   return (
@@ -27,8 +42,8 @@ function isEditable(target: EventTarget | null): boolean {
  * element with `data-search-trigger`; the index is fetched on first use.
  */
 export default function CommandMenu() {
-  const [open, setOpen] = useState(false)
-  const [state, setState] = useState<LoadState>({ status: "idle" })
+  const [open, setOpen] = useState(takePendingOpen)
+  const [state, setState] = useState<LoadState>({ status: "loading" })
   const loading = useRef(false)
   // The palette opens programmatically, so Radix has no trigger to return focus to.
   const returnFocus = useRef<HTMLElement | null>(null)
@@ -36,7 +51,6 @@ export default function CommandMenu() {
   const load = useCallback(() => {
     if (loading.current) return
     loading.current = true
-    setState({ status: "loading" })
     fetch("/search-index.json")
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -55,9 +69,16 @@ export default function CommandMenu() {
   }, [load])
 
   const changeOpen = useCallback((next: boolean) => {
-    if (next && document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement
+    if (next) returnFocus.current = focusedElement()
     setOpen(next)
   }, [])
+
+  // Fetch the index whenever the palette is open (once it has loaded, `load` is a no-op).
+  useEffect(() => {
+    if (!open) return
+    returnFocus.current ??= focusedElement()
+    load()
+  }, [open, load])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -65,14 +86,12 @@ export default function CommandMenu() {
         event.preventDefault()
         load()
         setOpen((current) => {
-          if (!current && document.activeElement instanceof HTMLElement) {
-            returnFocus.current = document.activeElement
-          }
+          if (!current) returnFocus.current = focusedElement()
           return !current
         })
       } else if (event.key === "/" && !event.metaKey && !event.ctrlKey && !isEditable(event.target)) {
         event.preventDefault()
-        returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        returnFocus.current = focusedElement()
         show()
       }
     }
@@ -91,14 +110,6 @@ export default function CommandMenu() {
     document.addEventListener("click", onClick)
     document.addEventListener("pointerover", onIntent)
     document.addEventListener("focusin", onIntent)
-
-    // Show the right modifier key in the static search buttons.
-    if (!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      for (const element of document.querySelectorAll("[data-mod-key]")) element.textContent = "Ctrl "
-    }
-    for (const element of document.querySelectorAll("[data-search-trigger]")) {
-      element.setAttribute("aria-expanded", "false")
-    }
 
     return () => {
       document.removeEventListener("keydown", onKeyDown)

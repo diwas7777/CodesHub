@@ -71,7 +71,7 @@ const action = cn(
       </span>
     </div>
     <div class="flex shrink-0 items-center gap-0.5">
-      {html && <CopyButton client:visible targetId={codeId} fileName={file.name} />}
+      {html && <CopyButton client:intent targetId={codeId} fileName={file.name} />}
       {html && (
         <a href={github.raw(file.path)} class={action}>
           <FileTextIcon aria-hidden="true" />

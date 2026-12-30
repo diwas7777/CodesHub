@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test"
 
-import { expectAccessible, waitForIsland } from "./helpers"
+import { expectAccessible } from "./helpers"
 
 test("mobile navigation opens in a sheet", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("navigation", { name: "Languages" })).toBeHidden()
-  await waitForIsland(page, "MobileNav")
   await page.getByRole("button", { name: "Open navigation" }).click()
   const sheet = page.getByRole("dialog", { name: "CodesHub" })
   await expect(sheet).toBeVisible()

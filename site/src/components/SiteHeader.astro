@@ -24,7 +24,7 @@ const navLanguages = groups.map((group) => ({
 
 <header class="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur-md supports-backdrop-filter:bg-background/75">
   <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-    <MobileNav client:media="(max-width: 1279px)" languages={navLanguages} active={activeLanguage} />
+    <MobileNav client:intent languages={navLanguages} active={activeLanguage} />
     <a href="/" class="mr-2 flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight xl:mr-4">
       <Logo class="size-6" />
       <span>CodesHub</span>
@@ -60,7 +60,7 @@ const navLanguages = groups.map((group) => ({
       >
         <GitHubIcon class="size-4.5" />
       </a>
-      <ThemeToggle client:idle />
+      <ThemeToggle client:intent />
     </div>
   </div>
 </header>
