@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/diwas7777/CodesHub?style=flat&labelColor=18181b&color=0a7d57" alt="License: GPL-2.0"></a>
-  <a href="https://github.com/diwas7777/CodesHub/graphs/contributors"><img src="https://img.shields.io/github/contributors/diwas7777/CodesHub?style=flat&labelColor=18181b&color=0a7d57" alt="Contributors"></a>
+  <a href="https://github.com/diwas7777/CodesHub/graphs/contributors"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcodeshub.diwas.info.np%2Fstats.json&query=%24.contributors&label=contributors&style=flat&labelColor=18181b&color=0a7d57" alt="Contributors"></a>
   <a href="https://github.com/diwas7777/CodesHub/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"><img src="https://img.shields.io/github/issues/diwas7777/CodesHub/good%20first%20issue?label=good%20first%20issues&style=flat&labelColor=18181b&color=0a7d57" alt="Good first issues"></a>
   <a href="https://github.com/diwas7777/CodesHub/stargazers"><img src="https://img.shields.io/github/stars/diwas7777/CodesHub?style=flat&labelColor=18181b&color=0a7d57" alt="Stars"></a>
   <a href="https://github.com/diwas7777/CodesHub/forks"><img src="https://img.shields.io/github/forks/diwas7777/CodesHub?style=flat&labelColor=18181b&color=0a7d57" alt="Forks"></a>
@@ -110,8 +110,16 @@ The language folders are `c/`, `cpp/`, `csharp/`, `go/`, `html/`, `java/`, `java
 
 CodesHub is licensed under the [GNU General Public License v2.0](LICENSE). The language logos come from [devicon](https://github.com/devicons/devicon) under the MIT license and are trademarks of their owners. [site/src/assets/languages/LICENSE.md](site/src/assets/languages/LICENSE.md) has the details.
 
+<div align="center">
+
 ## Contributors
 
+<a href="https://github.com/diwas7777/CodesHub/graphs/contributors"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcodeshub.diwas.info.np%2Fstats.json&query=%24.contributors&label=contributors&style=flat&labelColor=18181b&color=0a7d57" alt="Contributors"></a>
+
+Learners wrote every snippet here. To add yours, pick a [good first issue](https://github.com/diwas7777/CodesHub/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <a href="https://github.com/diwas7777/CodesHub/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=diwas7777/CodesHub" alt="Avatars of the people who contributed to CodesHub" />
+  <img src="https://contrib.rocks/image?repo=diwas7777/CodesHub&max=200" alt="Avatars of the people who contributed to CodesHub" />
 </a>
+
+</div>

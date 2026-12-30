@@ -79,6 +79,7 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
    - `/<language>/<topic>/<slug>/` shows a snippet or project. Its breadcrumbs read Home, language, topic, title.
    - `/topics/` lists every topic that has code, with counts. `/topics/<topic>/` lists that topic's entries grouped by language.
    - `/search-index.json` feeds the command palette. Each entry carries its topic, and the palette lists topics too.
+   - `/stats.json` has the counts the home page shows: languages, topics, snippets, projects and contributors. The contributor badge in the repository README reads it through shields.io, so the badge leaves out bots the same way the home page does.
 7. **Highlighting.**
    - Shiki highlights each file at build time, with GitHub light and dark themes.
    - The grammar comes from the extension, matched case-insensitively.
