@@ -2,7 +2,7 @@
 import { ArrowRightIcon } from "lucide-react"
 
 import Breadcrumbs from "@/components/Breadcrumbs.astro"
-import LanguageIcon from "@/components/LanguageIcon.astro"
+import LanguageLogo from "@/components/LanguageLogo.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent } from "@/lib/content"
 import { plural } from "@/lib/format"
@@ -45,7 +45,7 @@ const { topics, stats } = getContent()
               </span>
               <span class="flex items-center gap-1">
                 {languages.map(({ language }) => (
-                  <LanguageIcon language={language} size="dot" />
+                  <LanguageLogo language={language} size="xs" alt={language.name} />
                 ))}
               </span>
             </span>

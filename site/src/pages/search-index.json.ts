@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro"
 
-import { readableForeground } from "@/languages"
 import { getContent } from "@/lib/content"
+import { logoUrl } from "@/lib/logos"
 import type { SearchIndex } from "@/lib/search"
 
 export const GET: APIRoute = () => {
@@ -10,9 +10,8 @@ export const GET: APIRoute = () => {
     languages: groups.map(({ language, entries }) => ({
       name: language.name,
       slug: language.slug,
-      label: language.label,
-      color: language.color,
-      foreground: readableForeground(language.color),
+      logo: logoUrl(language),
+      logoTile: language.logoTile ?? "light",
       count: entries.length,
     })),
     topics: topics.map(({ topic, entries }) => ({

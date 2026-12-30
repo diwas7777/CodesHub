@@ -9,7 +9,7 @@ import {
 } from "lucide-react"
 
 import GitHubIcon from "@/components/GitHubIcon.astro"
-import LanguageIcon from "@/components/LanguageIcon.astro"
+import LanguageLogo from "@/components/LanguageLogo.astro"
 import SearchTrigger from "@/components/SearchTrigger.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
@@ -105,7 +105,7 @@ const statItems = [
               href={`/${language.slug}/`}
               class="group flex h-full items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/40"
             >
-              <LanguageIcon language={language} size="lg" />
+              <LanguageLogo language={language} size="lg" />
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="font-medium">{language.name}</span>
                 <span class="text-sm text-muted-foreground">
@@ -195,7 +195,7 @@ const statItems = [
                       href={entry.url}
                       class="inline-flex h-6 items-center gap-1.5 rounded-md border bg-background px-2 text-xs transition-colors hover:bg-muted"
                     >
-                      <LanguageIcon language={entry.language} size="dot" />
+                      <LanguageLogo language={entry.language} size="xs" />
                       {entry.title}
                     </a>
                   </li>

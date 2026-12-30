@@ -4,7 +4,7 @@ import { ArrowRightIcon, ExternalLinkIcon, FilePlusIcon } from "lucide-react"
 
 import Breadcrumbs from "@/components/Breadcrumbs.astro"
 import EntryList from "@/components/EntryList.astro"
-import LanguageIcon from "@/components/LanguageIcon.astro"
+import LanguageLogo from "@/components/LanguageLogo.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent, type Entry } from "@/lib/content"
@@ -47,7 +47,7 @@ const description = isOther
     <Breadcrumbs items={[{ label: language.name, href: `/${language.slug}/` }, { label: topic.name }]} />
     <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex items-center gap-4">
-        <LanguageIcon language={language} size="lg" />
+        <LanguageLogo language={language} size="lg" />
         <div class="flex flex-col gap-1">
           <h1 class="text-3xl font-semibold tracking-tight">
             {topic.name} in {language.name}

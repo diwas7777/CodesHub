@@ -9,6 +9,7 @@ test("mobile navigation opens in a sheet", async ({ page }) => {
   const sheet = page.getByRole("dialog", { name: "CodesHub" })
   await expect(sheet).toBeVisible()
   await expect(sheet.getByRole("link", { name: /Python/ })).toBeVisible()
+  await expect(sheet.getByRole("link", { name: /Python/ }).locator("img")).toBeVisible()
   await expect(sheet.getByRole("link", { name: "Topics" })).toHaveAttribute("href", "/topics/")
   await expectAccessible(page)
   await page.keyboard.press("Escape")

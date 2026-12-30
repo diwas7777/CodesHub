@@ -31,3 +31,16 @@ export async function waitForIsland(page: Page, component: string) {
 export async function setTheme(page: Page, theme: "light" | "dark") {
   await page.addInitScript((value) => localStorage.setItem("theme", value), theme)
 }
+
+/** Ids that appear more than once on the page, such as gradients in repeated logos. */
+export async function duplicateIds(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const seen = new Set<string>()
+    const duplicates = new Set<string>()
+    for (const element of document.querySelectorAll("[id]")) {
+      if (seen.has(element.id)) duplicates.add(element.id)
+      seen.add(element.id)
+    }
+    return [...duplicates]
+  })
+}

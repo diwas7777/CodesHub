@@ -10,10 +10,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import type { LogoTile } from "@/languages"
+import { logoTileClass } from "@/lib/logo-tile"
 import { cn } from "@/lib/utils"
 
 interface Props {
-  languages: { name: string; slug: string; count: number }[]
+  /** `logo` is the URL of the language's logo. */
+  languages: { name: string; slug: string; count: number; logo: string; logoTile?: LogoTile }[]
   /** Slug of the current language, or "topics" on the topic pages. */
   active?: string
 }
@@ -68,7 +71,15 @@ export default function MobileNav({ languages, active }: Props) {
                       current ? "bg-muted font-medium text-foreground" : "text-muted-foreground"
                     )}
                   >
-                    <span>{language.name}</span>
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={cn(logoTileClass(language.logoTile), "size-5 rounded-[5px]")}
+                      >
+                        <img src={language.logo} alt="" width={14} height={14} className="size-3.5" />
+                      </span>
+                      {language.name}
+                    </span>
                     <span className="font-mono text-xs tabular-nums">{language.count}</span>
                   </a>
                 </li>

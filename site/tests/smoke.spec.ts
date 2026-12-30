@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { expect, test } from "@playwright/test"
 
-import { expectAccessible, setTheme, waitForIsland } from "./helpers"
+import { duplicateIds, expectAccessible, setTheme, waitForIsland } from "./helpers"
 
 const REPO = "https://github.com/diwas7777/CodesHub"
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url))
@@ -53,6 +53,11 @@ test.describe("home page", () => {
 
       const languages = page.getByRole("region", { name: "Languages" }).getByRole("link")
       await expect(languages).toHaveCount(11)
+      // Every card shows its language's logo as an inline SVG.
+      for (const card of await languages.all()) {
+        await expect(card.locator("[data-language-logo] > svg")).toBeVisible()
+      }
+      expect(await duplicateIds(page)).toEqual([])
       // Non-language folders are never published.
       for (const folder of ["bash", "guide", "postfix", "sieve", "docs"]) {
         await expect(page.locator(`a[href="/${folder}/"]`)).toHaveCount(0)
@@ -167,6 +172,9 @@ test.describe("topic pages", () => {
     )
     const cards = page.getByTestId("topic-list").getByRole("link")
     await expect(cards).toHaveCount(expected.length)
+    // The logos are the only label for a topic's languages, so they have names.
+    await expect(cards.first().getByRole("img", { name: "Python" })).toBeVisible()
+    expect(await duplicateIds(page)).toEqual([])
     await expect(cards.first()).toHaveAttribute("href", `/topics/${expected[0].slug}/`)
     await expect(page.getByRole("link", { name: "Topics", exact: true }).first()).toHaveAttribute(
       "aria-current",
@@ -328,6 +336,9 @@ test.describe("command palette", () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole("combobox")).toBeFocused()
     await expect(dialog.getByRole("option").first()).toBeVisible()
+    await expect(
+      dialog.getByRole("option", { name: "Python" }).locator('[data-language-logo="python"] img')
+    ).toBeVisible()
     await expectAccessible(page)
 
     await page.keyboard.type("radix sort")
@@ -408,6 +419,9 @@ test("search index and sitemap are generated", async ({ request }) => {
   expect(index.languages).toHaveLength(11)
   expect(index.entries.length).toBeGreaterThan(200)
   expect(index.topics.map((topic: { slug: string }) => topic.slug)).toContain("sorting")
+  for (const language of index.languages) {
+    expect((await request.get(language.logo)).headers()["content-type"]).toContain("image/svg+xml")
+  }
   const matrix = index.entries.find((entry: { path: string }) => entry.path === "python/math/matrix.py")
   expect(matrix).toMatchObject({ topic: "math", url: "/python/math/matrix-py/", language: "python" })
   const sitemap = await (await request.get("/sitemap-0.xml")).text()

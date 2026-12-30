@@ -1,0 +1,38 @@
+---
+import type { Language } from "@/languages"
+import { logoTileClass } from "@/lib/logo-tile"
+import { logoSource } from "@/lib/logos"
+import { inlineSvg } from "@/lib/svg"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  language: Language
+  size?: "xs" | "sm" | "lg"
+  /** Accessible name. Leave it out when the language name is next to the logo. */
+  alt?: string
+  class?: string
+}
+
+const { language, size = "lg", alt, class: className } = Astro.props
+const sizes = {
+  xs: { tile: "size-4 rounded-[4px]", logo: "size-3" },
+  sm: { tile: "size-6 rounded-md", logo: "size-4" },
+  lg: { tile: "size-12 rounded-lg", logo: "size-8" },
+}
+
+// Ids inside the logo (gradients, clip paths) must be unique on the page.
+const count = (Astro.locals.logoCount ?? 0) + 1
+Astro.locals.logoCount = count
+const { viewBox, body } = inlineSvg(logoSource(language), `logo-${language.slug}-${count}-`)
+---
+
+<span
+  class={cn(logoTileClass(language.logoTile), sizes[size].tile, className)}
+  data-language-logo={language.slug}
+  role={alt ? "img" : undefined}
+  aria-label={alt}
+  aria-hidden={alt ? undefined : "true"}
+  title={alt}
+>
+  <svg viewBox={viewBox} class={sizes[size].logo} aria-hidden="true" focusable="false" set:html={body} />
+</span>

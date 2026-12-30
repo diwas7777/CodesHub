@@ -11,7 +11,9 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { logoTileClass } from "@/lib/logo-tile"
 import { scoreEntry, type SearchEntry, type SearchIndex } from "@/lib/search"
+import { cn } from "@/lib/utils"
 
 type LoadState = { status: "loading" } | { status: "ready"; index: SearchIndex } | { status: "error" }
 
@@ -192,10 +194,10 @@ export default function CommandMenu() {
                     >
                       <span
                         aria-hidden="true"
-                        className="inline-flex size-5 items-center justify-center rounded-[5px] font-mono text-[8px] font-semibold"
-                        style={{ backgroundColor: language.color, color: language.foreground }}
+                        className={cn(logoTileClass(language.logoTile), "size-5 rounded-[5px]")}
+                        data-language-logo={language.slug}
                       >
-                        {language.label}
+                        <img src={language.logo} alt="" width={14} height={14} className="size-3.5" />
                       </span>
                       <span>{language.name}</span>
                       <CommandShortcut className="font-mono tracking-normal tabular-nums">

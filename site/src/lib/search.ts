@@ -1,10 +1,12 @@
+import type { LogoTile } from "@/languages"
+
 /** Shape of `/search-index.json` and the palette's ranking, shared by the endpoint and the command palette. */
 export interface SearchLanguage {
   name: string
   slug: string
-  label: string
-  color: string
-  foreground: string
+  /** URL of the language's logo. */
+  logo: string
+  logoTile: LogoTile
   count: number
 }
 
