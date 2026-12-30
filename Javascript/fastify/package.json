@@ -1,16 +1,23 @@
 {
-  "name": "fastify",
+  "name": "fastify-password-api",
   "version": "1.0.0",
   "description": "A fastify API to generate random password with random params.",
+  "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "test": "tap --allow-incomplete-coverage"
   },
   "author": "Shashank",
   "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "fastify": "^4.7.0",
-    "nanoid": "3.0.0",
-    "tap": "^16.3.0"
+    "fastify": "^5.12.10",
+    "nanoid": "^6.0.2"
+  },
+  "devDependencies": {
+    "tap": "^21.8.2"
   }
 }
