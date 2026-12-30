@@ -1,0 +1,2 @@
+streamlit==1.42.2
+# Run with: streamlit run app.py
