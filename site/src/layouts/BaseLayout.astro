@@ -26,7 +26,7 @@ const {
   ogType = "website",
   noindex = false,
 } = Astro.props
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Code snippets and projects for students`
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Code snippets and projects for learners`
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
 ---
 

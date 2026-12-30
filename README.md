@@ -1,6 +1,6 @@
 # CodesHub
 
-About 270 code snippets and small projects written by students, in 11 languages and 17 topics.
+About 270 code snippets and small projects written by learners, in 11 languages and 17 topics.
 
 Read and search all of it at **[codeshub.diwas.info.np](https://codeshub.diwas.info.np)**.
 
