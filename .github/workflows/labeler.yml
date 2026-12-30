@@ -1,0 +1,30 @@
+# Adds "lang: ..." / docs / ci labels to pull requests based on the files they
+# change. The mapping lives in .github/labeler.yml.
+#
+# Security: `pull_request_target` is needed so the token can label pull
+# requests from forks. It runs in the context of the base branch with a write
+# token, so this workflow must never check out or run pull request code. It
+# has no checkout step; actions/labeler reads the changed file list and the
+# base branch's .github/labeler.yml through the API.
+name: Label pull requests
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: labeler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    name: Add labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Label by changed paths
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0

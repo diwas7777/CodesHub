@@ -1,0 +1,37 @@
+# Unit tests for the PR checker. They run only when the checker or its
+# workflows change, so contributors adding snippets never see this job.
+name: Checker tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/pr-checks.yml"
+      - ".github/workflows/checker-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/pr-checks.yml"
+      - ".github/workflows/checker-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checker-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Checker unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py" -v

@@ -1,0 +1,61 @@
+# Labels for actions/labeler (see .github/workflows/labeler.yml).
+# Each label is added when a pull request changes a file matching its globs.
+
+"lang: C":
+  - changed-files:
+      - any-glob-to-any-file: "C/**"
+
+"lang: C++":
+  - changed-files:
+      - any-glob-to-any-file: "Cpp/**"
+
+"lang: C#":
+  - changed-files:
+      - any-glob-to-any-file: "Csharp/**"
+
+"lang: Go":
+  - changed-files:
+      - any-glob-to-any-file: "Go/**"
+
+"lang: HTML":
+  - changed-files:
+      - any-glob-to-any-file: "Html/**"
+
+"lang: Java":
+  - changed-files:
+      - any-glob-to-any-file: "Java/**"
+
+"lang: JavaScript":
+  - changed-files:
+      - any-glob-to-any-file: "Javascript/**"
+
+"lang: PHP":
+  - changed-files:
+      - any-glob-to-any-file: "PHP/**"
+
+"lang: Python":
+  - changed-files:
+      - any-glob-to-any-file: "Python/**"
+
+"lang: Rust":
+  - changed-files:
+      - any-glob-to-any-file: "Rust/**"
+
+"lang: TypeScript":
+  - changed-files:
+      - any-glob-to-any-file: "typescript/**"
+
+"lang: Shell":
+  - changed-files:
+      - any-glob-to-any-file: "bash/**"
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.md"
+          - "docs/**"
+          - "site/**"
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ".github/**"
