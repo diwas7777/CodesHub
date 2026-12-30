@@ -2,7 +2,7 @@ package javaProjects;
 
 import java.util.ArrayList;
 
-public class Fruites {
+public class Fruits {
 
 	public static void main(String[] args) {
 		

@@ -1,5 +1,5 @@
 import java.util.Scanner;  
-public class SpyNumberExample1   
+public class SpyNumber   
 {  
 public static void main(String args[])  
 {   
