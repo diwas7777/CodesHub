@@ -414,6 +414,28 @@ test("unknown pages show the 404 page", async ({ page }) => {
   await expectAccessible(page)
 })
 
+test("icons, the web manifest and the social image are linked and served", async ({ page, request }) => {
+  await page.goto("/")
+  const head = page.locator("head")
+  await expect(head.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg")
+  await expect(head.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute("href", "/favicon.ico")
+  await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png")
+  await expect(head.locator('link[rel="manifest"]')).toHaveAttribute("href", "/site.webmanifest")
+  const ogImage = "https://codeshub.diwas.info.np/og-image.png"
+  await expect(head.locator('meta[property="og:image"]')).toHaveAttribute("content", ogImage)
+  await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage)
+  await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
+
+  const manifest = await (await request.get("/site.webmanifest")).json()
+  expect(manifest).toMatchObject({ name: "CodesHub", short_name: "CodesHub" })
+  for (const path of ["/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/og-image.png"]) {
+    expect((await request.get(path)).ok(), path).toBe(true)
+  }
+  for (const icon of manifest.icons as { src: string }[]) {
+    expect((await request.get(icon.src)).ok(), icon.src).toBe(true)
+  }
+})
+
 test("search index and sitemap are generated", async ({ request }) => {
   const index = await (await request.get("/search-index.json")).json()
   expect(index.languages).toHaveLength(11)

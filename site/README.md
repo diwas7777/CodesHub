@@ -151,7 +151,7 @@ The theme (light, dark or system) is stored in `localStorage`. An inline script 
 ```text
 site/
 ├── astro.config.mjs        # site URL, trailing slashes, integrations, client:intent
-├── public/                 # CNAME, favicon, robots.txt (copied as-is)
+├── public/                 # CNAME, favicons, app icons, web manifest, Open Graph image, robots.txt (copied as-is)
 ├── src/
 │   ├── languages.ts        # the language allowlist
 │   ├── assets/languages/   # language logos (devicon, MIT), inlined at build time

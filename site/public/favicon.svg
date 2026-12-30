@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    rect { fill: #18181b; }
-    path { stroke: #fafafa; }
+    .tile { fill: #18181b }
+    .ring { stroke: #fafafa }
     @media (prefers-color-scheme: dark) {
-      rect { fill: #fafafa; }
-      path { stroke: #18181b; }
+      .tile { fill: #fafafa }
+      .ring { stroke: #18181b }
     }
   </style>
-  <rect width="32" height="32" rx="8"/>
-  <path d="M12.5 10.5 7 16l5.5 5.5M19.5 10.5 25 16l-5.5 5.5M17.5 8.5l-3 15" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="tile" width="32" height="32" rx="7"/>
+  <path class="ring" d="M22.83 10.17a8.25 8.25 0 1 0 0 11.67" fill="none" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="17" cy="16" r="3.5" fill="#0d9f6e"/>
 </svg>
