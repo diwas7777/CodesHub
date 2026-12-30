@@ -1,6 +1,10 @@
 ---
 import { ChevronRightIcon } from "lucide-react"
 
+import JsonLd from "@/components/JsonLd.astro"
+import { breadcrumbList, graph } from "@/lib/jsonld"
+import { absoluteUrl } from "@/lib/site"
+
 interface Crumb {
   label: string
   href?: string
@@ -12,6 +16,10 @@ interface Props {
 
 const { items } = Astro.props
 const trail: Crumb[] = [{ label: "Home", href: "/" }, ...items]
+// The same trail as structured data. The current page has no link, so it points to itself.
+const structured = breadcrumbList(
+  trail.map((crumb) => ({ name: crumb.label, url: absoluteUrl(crumb.href ?? Astro.url.pathname) }))
+)
 ---
 
 <nav aria-label="Breadcrumb">
@@ -35,3 +43,4 @@ const trail: Crumb[] = [{ label: "Home", href: "/" }, ...items]
     })}
   </ol>
 </nav>
+<JsonLd data={graph([structured])} />

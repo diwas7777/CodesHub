@@ -18,8 +18,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "node --test src/lib/*.test.ts",
+    "test:build": "node --test tests/build/*.test.ts",
     "test:e2e": "playwright test",
-    "test": "pnpm test:unit && pnpm test:e2e"
+    "test": "pnpm test:unit && pnpm test:build && pnpm test:e2e"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

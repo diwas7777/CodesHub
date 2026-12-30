@@ -6,15 +6,26 @@ import LanguageLogo from "@/components/LanguageLogo.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { countSummary, getContent } from "@/lib/content"
 import { listSome, plural } from "@/lib/format"
+import { collectionPage } from "@/lib/jsonld"
+import { SITE, absoluteUrl } from "@/lib/site"
 
 const { topics, stats } = getContent()
 const topicCounts = topics.map(({ topic, entries }) => `${topic.name} (${entries.length})`)
 const description =
   `${stats.topics} topics with ${plural(stats.snippets, "snippet")} and ${plural(stats.projects, "project")} ` +
   `in ${stats.languages} languages: ${listSome(topicCounts, 5)}. Each topic page lists its code from every language.`
+const structuredData = [
+  collectionPage({
+    name: "Topics",
+    description,
+    url: absoluteUrl("/topics/"),
+    siteUrl: SITE.url,
+    items: topics.map(({ topic }) => ({ name: topic.name, url: absoluteUrl(`/topics/${topic.slug}/`) })),
+  }),
+]
 ---
 
-<BaseLayout title="Topics" description={description} activeNav="topics">
+<BaseLayout title="Topics" description={description} activeNav="topics" structuredData={structuredData}>
   <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <Breadcrumbs items={[{ label: "Topics" }]} />
     <header class="flex flex-col gap-2">

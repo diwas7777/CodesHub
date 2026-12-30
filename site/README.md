@@ -33,10 +33,11 @@ pnpm preview      # serves dist/ on http://localhost:4321
 | `pnpm lint`         | ESLint: TypeScript, Astro, React hooks and jsx-a11y rules   |
 | `pnpm check`        | `astro check`: type-checks `.astro`, `.ts` and `.tsx` files |
 | `pnpm test:unit`    | `node --test` for the pure helpers in `src/lib/*.test.ts`   |
+| `pnpm test:build`   | `node --test` checks of the JSON-LD in every built page     |
 | `pnpm test:e2e`     | Playwright smoke suite with axe accessibility checks        |
-| `pnpm test`         | Unit tests, then end-to-end tests                           |
+| `pnpm test`         | Unit tests, build output tests, then end-to-end tests       |
 
-The end-to-end suite runs against the **production build**. Run `pnpm build` first. Before the first run, install the browser:
+The build output tests and the end-to-end suite run against the **production build**. Run `pnpm build` first. Before the first run, install the browser:
 
 ```sh
 pnpm exec playwright install chromium
@@ -53,6 +54,8 @@ The suite covers:
 - the command palette: open with the keyboard, search, find a topic, open a result, close with Escape and get focus back;
 - the theme toggle and its persistence;
 - the 404 page, the sitemap and the search index;
+- `/stats.json` against the home page counts, snippet summaries and the meta descriptions of language and topic pages;
+- the JSON-LD of each page type;
 - the mobile navigation sheet.
 
 Every page check fails on any **serious** or **critical** axe violation. Tests never hard-code how many files a folder holds. They count them with `git ls-files`, so new snippets don't break them.
@@ -77,7 +80,7 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
    - [`extractSummary`](src/lib/summary.ts) reads the comment or docstring at the top of each snippet: `#`, `//`, `/* */`, `"""` or `<!-- -->`, depending on the grammar. It looks past shebangs, includes and imports, and stops at the first line of code.
    - It skips license headers, author and date lines, Javadoc tags, commented-out code and the authorised-use notice of the security snippets. A comment right above a loop or a variable explains that line, so it is skipped too.
    - A summary needs at least 20 characters and 3 words, must be mostly letters, and must say more than the file name. It is cut to 160 characters, at a full stop or a word boundary.
-   - A snippet with a summary shows it under its title and starts its meta description and `og:description` with it. Other snippets keep a description built from the title, language, size and topic.
+   - A snippet with a summary shows it under its title and starts its meta description and `og:description` with it. It is also the description in the snippet's JSON-LD. Other snippets keep a description built from the title, language, size and topic.
 7. **Pages.**
    - `/<language>/` lists a language's entries in one section per topic, in `topics.json` order, with jump links and a filter.
    - `/<language>/<topic>/` lists one topic in one language.
@@ -99,7 +102,17 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
     - Nothing depends on file modification times or the current time, so the same commit always builds the same site.
     - This needs full history, so CI checks out with `fetch-depth: 0`. A shallow clone fails the build in CI and prints a warning locally.
 
-The site injects raw HTML in two places. One is Shiki's output, which escapes the source it tokenises. The other is the language logos in `src/assets/languages/`, which are vendored SVG files that a unit test scans. Commit messages, names and paths are always rendered as text.
+The site injects raw HTML in three places. One is Shiki's output, which escapes the source it tokenises. Another is the language logos in `src/assets/languages/`, which are vendored SVG files that a unit test scans. The third is the JSON-LD in `JsonLd.astro`: `serializeJsonLd` writes every `<` as `\u003c`, so a file name or a comment can't close the script tag. Commit messages, names and paths are always rendered as text.
+
+## Metadata for search engines and AI assistants
+
+- **Meta tags.** Every page has a title, a description, a canonical URL, and Open Graph and Twitter tags. Snippets with a [summary](#how-content-is-discovered) use it in their description. Language and topic pages list their counts.
+- **JSON-LD.** The pure functions in [`src/lib/jsonld.ts`](src/lib/jsonld.ts) build it and [`JsonLd.astro`](src/components/JsonLd.astro) renders it:
+  - every page has the `WebSite` and its publisher, the CodesHub `Organization`, with the logo and the GitHub repository in `sameAs`;
+  - every page with breadcrumbs has a `BreadcrumbList`, which `Breadcrumbs.astro` builds from the trail it shows;
+  - language, topic and language+topic pages, and the topic index, have a `CollectionPage` whose `ItemList` holds the listed pages in page order;
+  - snippet and project pages have a `SoftwareSourceCode` with the language, the repository, the GPL-2.0 license, git dates, the contributors the page names and the pages that list it. Its `codeSampleType` is `code snippet` for a snippet and `full solution` for a project.
+- **Checks.** `pnpm test:build` parses every JSON-LD block in `dist/`. It checks the context, the types and properties, the required fields, that breadcrumbs match the visible trail and that every listed URL is a built page.
 
 ## Adding a language
 

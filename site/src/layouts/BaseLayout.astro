@@ -2,9 +2,12 @@
 import "@/styles/global.css"
 
 import CommandMenu from "@/components/islands/CommandMenu"
+import JsonLd from "@/components/JsonLd.astro"
 import SiteFooter from "@/components/SiteFooter.astro"
 import SiteHeader from "@/components/SiteHeader.astro"
-import { SITE } from "@/lib/site"
+import { graph, siteNodes, type JsonLdNode } from "@/lib/jsonld"
+import { REPO } from "@/lib/repo"
+import { SITE, absoluteUrl } from "@/lib/site"
 
 interface Props {
   /** Page title without the site name. Omit on the home page. */
@@ -16,6 +19,8 @@ interface Props {
   activeNav?: "topics"
   ogType?: "website" | "article"
   noindex?: boolean
+  /** Schema.org nodes for this page, added to the site's `WebSite` and `Organization`. */
+  structuredData?: JsonLdNode[]
 }
 
 const {
@@ -25,11 +30,13 @@ const {
   activeNav,
   ogType = "website",
   noindex = false,
+  structuredData = [],
 } = Astro.props
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Code snippets and projects for learners`
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
 const ogImage = new URL("/og-image.png", Astro.site ?? SITE.url).href
 const ogImageAlt = "The CodesHub logo above the words: Code snippets and small projects for learners."
+const site = siteNodes({ ...SITE, url: absoluteUrl("/"), repository: REPO.url })
 ---
 
 <!doctype html>
@@ -66,6 +73,7 @@ const ogImageAlt = "The CodesHub logo above the words: Code snippets and small p
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
+    <JsonLd data={graph([...site, ...structuredData])} />
 
     <!-- Apply the saved theme before first paint so there is no flash. -->
     <script is:inline>

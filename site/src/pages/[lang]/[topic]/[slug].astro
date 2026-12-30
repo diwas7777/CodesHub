@@ -10,8 +10,10 @@ import ProjectTabs from "@/components/ProjectTabs.astro"
 import { buttonVariants } from "@/components/ui/button"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { entryDescription, getContent, neighbours, type Entry } from "@/lib/content"
-import { formatBytes, formatDate, formatPeople } from "@/lib/format"
-import { github } from "@/lib/repo"
+import { formatBytes, formatDate, formatPeople, shownPeople } from "@/lib/format"
+import { sourceCode } from "@/lib/jsonld"
+import { REPO, github } from "@/lib/repo"
+import { absoluteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 export const getStaticPaths = (() =>
@@ -26,6 +28,9 @@ interface Props {
 
 /** Projects with this many files or fewer get tabs; larger ones get a file sidebar. */
 const MAX_TABS = 6
+
+/** Contributors named in the facts; any more are counted as "others". */
+const MAX_PEOPLE = 4
 
 const { entry } = Astro.props
 const { language, topic, history } = entry
@@ -44,7 +49,12 @@ const facts: { label: string; value: string; datetime?: string }[] = [
     ? [{ label: "Last updated", value: formatDate(history.updated), datetime: history.updated }]
     : []),
   ...(people.length > 0
-    ? [{ label: people.length === 1 ? "Contributor" : "Contributors", value: formatPeople(people, 4) }]
+    ? [
+        {
+          label: people.length === 1 ? "Contributor" : "Contributors",
+          value: formatPeople(people, MAX_PEOPLE),
+        },
+      ]
     : []),
 ]
 
@@ -57,11 +67,30 @@ const fullWidthOnMobile = (index: number) =>
 
 const kindLabel = entry.kind === "project" ? `${language.name} project` : `${language.name} snippet`
 const summary = entry.kind === "snippet" ? entry.summary : undefined
+const description = entryDescription(entry)
+const structuredData = [
+  sourceCode({
+    name: entry.title,
+    description: summary ?? description,
+    programmingLanguage: language.name,
+    repository: REPO.url,
+    url: absoluteUrl(entry.url),
+    sampleType: entry.kind === "project" ? "full solution" : "code snippet",
+    dateCreated: history.created,
+    dateModified: history.updated,
+    authors: shownPeople(people, MAX_PEOPLE),
+    partOf: [
+      { name: `${topic.name} in ${language.name}`, url: absoluteUrl(`/${language.slug}/${topic.slug}/`) },
+      { name: topic.name, url: absoluteUrl(`/topics/${topic.slug}/`) },
+    ],
+  }),
+]
 ---
 
 <BaseLayout
   title={`${entry.title} · ${kindLabel}`}
-  description={entryDescription(entry)}
+  description={description}
+  structuredData={structuredData}
   activeLanguage={language.slug}
   ogType="article"
 >
