@@ -1,4 +1,6 @@
-class Solution {
+import java.util.HashMap;
+
+class WordPattern {
     public boolean wordPattern(String pattern, String s) {
         
         String[] arr= s.split(" ");
@@ -21,5 +23,11 @@ class Solution {
         }
         
         return true;
+    }
+
+    public static void main(String[] args) {
+        WordPattern wp = new WordPattern();
+        System.out.println(wp.wordPattern("abba", "dog cat cat dog")); // true
+        System.out.println(wp.wordPattern("abba", "dog cat cat fish")); // false
     }
 }
