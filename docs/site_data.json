@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:47:54",
+  "last_updated": "2026-12-30 14:50:04",
   "languages": [
     {
       "name": "C",
@@ -1232,8 +1232,8 @@
       "files": [
         {
           "name": "1's complement.py",
-          "size": 2200,
-          "lines": 72,
+          "size": 2523,
+          "lines": 80,
           "last_modified": "2026-12-30"
         },
         {
@@ -1877,8 +1877,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 127031,
-      "total_lines": 4278
+      "total_size": 127354,
+      "total_lines": 4286
     },
     {
       "name": "Rust",
@@ -1993,6 +1993,16 @@
   ],
   "commits": [
     {
+      "author": "Andreas",
+      "message": "Fix ValueError in \"Python/1's complement.py\" (#395)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Emmanuel Ferdman",
       "message": "Fix duplicate light-curve method and restore download error handling (#377)",
       "date": "2026-12-30"
@@ -2006,21 +2016,11 @@
       "author": "github-actions[bot]",
       "message": "docs: Update site_data.json [skip ci]",
       "date": "2026-12-29"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-28"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-27"
     }
   ],
   "stats": {
     "total_languages": 15,
     "total_files": 265,
-    "total_lines": 13542
+    "total_lines": 13550
   }
 }
