@@ -190,11 +190,27 @@ class BinaryAndContent(unittest.TestCase):
         self.assertEqual(findings[0].line, 3)
 
     def test_symlink_and_submodule(self):
-        self.assertEqual(rules(check("Python/link.py", b"x", mode="120000")[0]), ["symlink"])
-        self.assertEqual(rules(check("vendor", b"", mode="160000")[0]), ["submodule"])
+        for mode, rule in (("120000", "symlink"), ("160000", "submodule")):
+            for status in ("A", "M", "T"):
+                findings, compile_ok = check("Python/thing.py", b"x", status=status, mode=mode)
+                self.assertEqual(rules(findings), [rule], (mode, status))
+                self.assertIn("regular files", findings[0].message)
+                self.assertFalse(compile_ok)
 
 
 class Location(unittest.TestCase):
+    def test_name_starting_with_hyphen(self):
+        for path in ("Go/-toolexec=evil.go", "Cpp/-fplugin=x.cpp", "Python/-pkg/main.py", "-rf.py"):
+            findings, compile_ok = check(path, b"x = 1\n")
+            self.assertEqual(rules(findings), ["dash-in-path"], path)
+            self.assertFalse(compile_ok, path)
+
+    def test_hyphen_inside_a_name_is_fine(self):
+        self.assertEqual(check("Python/two-sum.py")[0], [])
+
+    def test_modified_file_starting_with_hyphen_is_rejected_too(self):
+        self.assertEqual(rules(check("Python/-x.py", status="M")[0]), ["dash-in-path"])
+
     def test_root_file(self):
         findings, compile_ok = check("solution.java", b"class Solution {}\n")
         self.assertEqual(rules(findings), ["root-file"])
@@ -306,17 +322,16 @@ class Reporting(unittest.TestCase):
         self.assertIn("1 problem to fix", bad)
         self.assertIn("**How to fix:** Add code.", bad)
 
-    def test_cargo_unsafe_reason(self):
-        plain = '[package]\nname = "a"\nversion = "0.1.0"\n'
-        try:
-            import tomllib  # noqa: F401
-        except ImportError:
-            self.skipTest("needs Python 3.11+")
-        self.assertIsNone(c.cargo_unsafe_reason(plain, ["Rust/a/Cargo.toml", "Rust/a/src/main.rs"]))
-        self.assertIsNotNone(c.cargo_unsafe_reason(plain + '[dependencies]\nrand = "0.8"\n', []))
-        self.assertIsNotNone(c.cargo_unsafe_reason(plain + '[target.x.dependencies]\nlibc = "1"\n', []))
-        self.assertIsNotNone(c.cargo_unsafe_reason(plain, ["Rust/a/build.rs"]))
-        self.assertIsNotNone(c.cargo_unsafe_reason(plain, ["Rust/a/.cargo/config.toml"]))
+    def test_rustfmt_parse_errors(self):
+        sb = c.Sandbox.__new__(c.Sandbox)
+        sb.src = Path("/sandbox/src")
+        sb.run_dir = Path("/sandbox/run")
+        output = ("error: expected expression, found `;`\n --> /sandbox/src/Rust/game/src/main.rs:3:13\n"
+                  "  |\n3 |     let x = ;\n  |             ^ expected expression\n")
+        [finding] = c._rustfmt_findings(sb, "Rust/game/src/main.rs", output, "Rust/game")
+        self.assertEqual((finding.path, finding.line, finding.message),
+                         ("Rust/game/src/main.rs", 3, "expected expression, found `;`"))
+        self.assertIn("cargo check --manifest-path Rust/game/Cargo.toml", finding.fix)
 
 
 GIT_ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
@@ -425,6 +440,40 @@ class EndToEnd(unittest.TestCase):
         self.commit()
         code, report = self.run_check()
         self.assertEqual((code, report["checked"]), (0, ["Python/mine.py"]))
+
+    def test_hyphen_file_is_not_compiled(self):
+        self.write("Cpp/-fplugin=evil.cpp", "int main() { return 0 }\n")
+        self.commit()
+        code, report = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertEqual([(f["path"], f["rule"]) for f in report["findings"]],
+                         [("Cpp/-fplugin=evil.cpp", "dash-in-path")])
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_symlink_and_submodule_are_rejected(self):
+        os.symlink("/etc/passwd", str(self.repo / "Python" / "passwd.py"))
+        head = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"], check=True, env=GIT_ENV,
+                              stdout=subprocess.PIPE).stdout.decode().strip()
+        self.git("add", "-A")
+        self.git("update-index", "--add", "--cacheinfo", "160000,%s,Python/vendored" % head)
+        self.git("commit", "-q", "-m", "pr")  # not self.commit(): `git add -A` would drop the gitlink
+        code, report = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertEqual({(f["path"], f["rule"]) for f in report["findings"]},
+                         {("Python/passwd.py", "symlink"), ("Python/vendored", "submodule")})
+
+    @unittest.skipUnless(c.Tools().rustfmt, "needs rustfmt")
+    def test_rust_crate_is_parsed_not_built(self):
+        marker = Path(self.tmp) / "build-script-ran"
+        self.write("Rust/game/Cargo.toml", '[package]\nname = "game"\nversion = "0.1.0"\nedition = "2021"\n')
+        self.write("Rust/game/build.rs", 'fn main() { std::fs::write(%r, "ran").unwrap(); }\n' % str(marker))
+        self.write("Rust/game/src/main.rs", "fn main() {\n    let x = ;\n}\n")
+        self.commit()
+        code, report = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn(("Rust/game/src/main.rs", "compile", 2),
+                      {(f["path"], f["rule"], f.get("line")) for f in report["findings"]})
+        self.assertFalse(marker.exists(), "the build script must never run")
 
     @unittest.skipUnless(shutil.which("gcc") or shutil.which("cc"), "needs a C compiler")
     def test_c_compile_error(self):

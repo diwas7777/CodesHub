@@ -23,7 +23,7 @@ type-check, inside a temporary copy of the files.
 
 Standard library only; works with Python 3.8 or newer. Set CHECK_CC,
 CHECK_CXX, CHECK_JAVAC, CHECK_NODE, CHECK_NPX, CHECK_GO, CHECK_GOFMT,
-CHECK_RUSTC, CHECK_CARGO or CHECK_PHP to use a different compiler, and
+CHECK_RUSTC, CHECK_RUSTFMT or CHECK_PHP to use a different compiler, and
 CHECK_TYPESCRIPT_VERSION to pick the TypeScript release fetched with npx.
 """
 
@@ -341,15 +341,27 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
     def add(level: str, rule: str, title: str, message: str, fix: str = "", line: Optional[int] = None) -> None:
         out.append(Finding(level, rule, path, title, message, fix, line))
 
+    dashed = next((part for part in path.split("/") if part.startswith("-")), None)
+    if dashed is not None:
+        # Compilers would read a name like "-fplugin=x.so" as an option, so such files never reach them.
+        add("error", "dash-in-path", "Name starts with a hyphen",
+            "`%s` starts with `-`. Command-line tools read names like that as options, so this file can't be "
+            "checked safely." % dashed,
+            "Rename it so that no file or folder name starts with `-`, for example "
+            "`git mv -- \"%s\" \"%s\"`." % (path, path.replace("/-", "/").lstrip("-")))
+        return out, False
+
     if change.mode == "160000":
         add("error", "submodule", "Git submodule added",
-            "This adds a Git submodule, a link to another repository. CodesHub keeps every snippet in this repository.",
+            "This is a Git submodule (a link to another repository), but snippets must be regular files "
+            "stored in this repository.",
             "Remove it with `git rm %s` and copy in the source files you need, if their licence allows it." % path)
         return out, False
     if change.mode == "120000":
         add("error", "symlink", "Symbolic link added",
-            "This is a symbolic link, not a file. Links break on Windows and can point outside the repository.",
-            "Replace the link with a regular file.")
+            "This is a symbolic link, but snippets must be regular files. Links break on Windows and can point "
+            "outside the repository.",
+            "Replace the link with a copy of the real file: `git rm %s`, copy the file there, then commit." % path)
         return out, False
 
     reason = secret_file_reason(path)
@@ -764,11 +776,13 @@ class Tools:
         self.gofmt = self._pick("CHECK_GOFMT", ["gofmt"])
         self.go = self._pick("CHECK_GO", ["go"])
         self.rustc = self._pick("CHECK_RUSTC", ["rustc"])
-        self.cargo = self._pick("CHECK_CARGO", ["cargo"])
+        self.rustfmt = self._pick("CHECK_RUSTFMT", ["rustfmt"])
         self.php = self._pick("CHECK_PHP", ["php"])
         self.ts_version = self.env.get("CHECK_TYPESCRIPT_VERSION", "5.9.3")
         if self.javac and not self._works([self.javac, "-version"]):
             self.javac = None  # macOS ships a javac stub that only asks you to install Java
+        if self.rustfmt and not self._works([self.rustfmt, "--version"]):
+            self.rustfmt = None  # rustup's proxy exists even when the rustfmt component isn't installed
 
     def _pick(self, var: str, names: Sequence[str]) -> Optional[str]:
         if self.env.get(var):
@@ -792,13 +806,13 @@ def tool_env() -> Dict[str, str]:
     """Environment for compiler runs: no user hooks, no network, English messages."""
     env = dict(os.environ)
     for var in ("NODE_OPTIONS", "CLASSPATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS",
-                "GOFLAGS", "RUSTFLAGS", "RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WRAPPER", "PYTHONPATH",
+                "GOFLAGS", "RUSTFLAGS", "RUSTC_WRAPPER", "PYTHONPATH",
                 "PYTHONSTARTUP", "PHPRC", "PHP_INI_SCAN_DIR"):
         env.pop(var, None)
     env.update({
         "LC_ALL": "C", "LANG": "C",
         "GOTOOLCHAIN": "local", "GOPROXY": "off", "CGO_ENABLED": "0",
-        "CARGO_NET_OFFLINE": "true", "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
         "npm_config_update_notifier": "false", "npm_config_fund": "false", "npm_config_audit": "false",
     })
     return env
@@ -1112,7 +1126,8 @@ def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str]) 
         if "/" in parent:
             files = sorted(basename(f) for f in head_files if f.rsplit("/", 1)[0] == parent
                            and f.endswith(".go") and not f.endswith("_test.go")) or files
-        code, output = sb.run([tools.go, "vet"] + files, cwd=folder,
+        # "./name" can't be mistaken for an option, even if a sibling file's name starts with "-".
+        code, output = sb.run([tools.go, "vet"] + ["./" + f for f in files], cwd=folder,
                               extra_env={"GOCACHE": str(sb.root / "gocache"), "GOPATH": str(sb.root / "gopath")})
         if code in (0, None) and output.strip() == "":
             continue
@@ -1144,79 +1159,64 @@ def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str]) 
     return findings
 
 
-def cargo_unsafe_reason(manifest_text: str, crate_files: Iterable[str]) -> Optional[str]:
-    """Why `cargo check` could run code from outside the snippet, if it could."""
-    names = {basename(f) for f in crate_files}
-    if "build.rs" in names:
-        return "it has a build script (`build.rs`)"
-    if any("/.cargo/" in "/" + f for f in crate_files):
-        return "it has a `.cargo` config folder"
-    try:
-        import tomllib  # Python 3.11+
-    except ImportError:
-        return "reading Cargo.toml needs Python 3.11 or newer"
-    try:
-        manifest = tomllib.loads(manifest_text)
-    except Exception:  # noqa: BLE001 - any parse error means "don't run cargo"
-        return "its Cargo.toml couldn't be read"
-
-    def walk(node: object) -> bool:
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if key.endswith("dependencies") and value:
-                    return True
-                if key in ("patch", "replace", "workspace") or walk(value):
-                    return True
-        return False
-
-    if isinstance(manifest.get("package"), dict) and "build" in manifest["package"]:
-        return "it has a build script"
-    if walk(manifest):
-        return "it uses crates from crates.io or a workspace, and building those would run their code"
-    return None
-
-
 def check_rust(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str]) -> List[Finding]:
-    if not tools.rustc:
-        return [_skipped("rust", paths, "Rust (rustc)")]
+    """Compile single-file snippets with rustc; parse files inside a Cargo crate with rustfmt.
+
+    `cargo` is never run: building a crate runs its build script, proc macros and dependencies.
+    """
     findings: List[Finding] = []
-    crates: Dict[str, List[str]] = {}
-    singles: List[str] = []
-    for path in paths:
-        crate = _cargo_root(path, head_files)
-        if crate is None:
-            singles.append(path)
-        else:
-            crates.setdefault(crate, []).append(path)
+    singles = [p for p in paths if _cargo_root(p, head_files) is None]
+    in_crates = [p for p in paths if _cargo_root(p, head_files) is not None]
 
-    for index, path in enumerate(singles):
-        out = sb.root / ("rustc-%d" % index)
-        out.mkdir()
-        cmd = [tools.rustc, "--edition", "2021", "--crate-type", "lib", "--crate-name", "snippet",
-               "--emit=metadata", "-o", str(out / "snippet.rmeta"), "--error-format=short", "-A", "warnings",
-               sb.abs(path)]
-        code, output = sb.run(cmd)
-        if code != 0:
-            findings.extend(_rust_findings(sb, path, output, None))
+    if singles and not tools.rustc:
+        findings.append(_skipped("rust", singles, "Rust (rustc)"))
+    elif singles:
+        for index, path in enumerate(singles):
+            out = sb.root / ("rustc-%d" % index)
+            out.mkdir()
+            cmd = [tools.rustc, "--edition", "2021", "--crate-type", "lib", "--crate-name", "snippet",
+                   "--emit=metadata", "-o", str(out / "snippet.rmeta"), "--error-format=short", "-A", "warnings",
+                   sb.abs(path)]
+            code, output = sb.run(cmd)
+            if code != 0:
+                findings.extend(_rust_findings(sb, path, output))
 
-    for crate, members in sorted(crates.items()):
-        crate_files = [f for f in head_files if f.startswith(crate + "/")]
-        manifest = Path(sb.abs(crate + "/Cargo.toml"))
-        reason = cargo_unsafe_reason(manifest.read_text(errors="replace") if manifest.exists() else "", crate_files)
-        if reason:
-            findings.append(Finding(
-                "notice", "skipped", members[0], "Rust crate not compiled",
-                "`%s/` wasn't compiled because %s. A maintainer will review it by hand." % (crate, reason)))
-            continue
-        if not tools.cargo:
-            findings.append(_skipped("rust", members, "Cargo (cargo)"))
-            continue
-        cmd = [tools.cargo, "check", "--offline", "--quiet", "--message-format", "short",
-               "--manifest-path", str(manifest)]
-        code, output = sb.run(cmd, timeout=300, extra_env={"CARGO_TARGET_DIR": str(sb.root / "cargo-target")})
-        if code != 0:
-            findings.extend(_rust_findings(sb, members[0], output, crate))
+    if in_crates and not tools.rustfmt:
+        findings.append(_skipped("rust", in_crates, "rustfmt"))
+    elif in_crates:
+        config = sb.root / "rustfmt.toml"  # an empty config, so the crate's own rustfmt.toml is ignored
+        config.write_text("")
+        for path in in_crates:
+            cmd = [tools.rustfmt, "--edition", "2021", "--emit", "stdout", "--config-path", str(config),
+                   sb.abs(path)]
+            code, output = sb.run(cmd)
+            if code not in (0, None):
+                findings.extend(_rustfmt_findings(sb, path, output, _cargo_root(path, head_files) or ""))
     return findings
+
+
+RUSTFMT_LOCATION = re.compile(r"^\s*--> (?P<file>.+?):(?P<line>\d+):(?P<col>\d+)\s*$")
+
+
+def _rustfmt_findings(sb: Sandbox, path: str, output: str, crate: str) -> List[Finding]:
+    """Turn rustfmt's parse errors ("error: msg" then " --> file:line:col") into findings."""
+    findings: List[Finding] = []
+    detail = sb.clean_output(output)
+    command = "cargo check --manifest-path %s/Cargo.toml" % crate
+    message = None
+    for raw in output.splitlines():
+        if raw.startswith("error"):
+            message = raw.split(":", 1)[1].strip() if ":" in raw else raw
+            continue
+        m = RUSTFMT_LOCATION.match(raw)
+        if m and message:
+            findings.append(_compile_finding("rust", sb.rel(m.group("file")), int(m.group("line")), message,
+                                             "" if findings else detail, command=command))
+            message = None
+            if len(findings) >= 5:
+                break
+    return findings or [_compile_finding("rust", path, None, _first_line(output, "rustfmt couldn't parse it."),
+                                         detail, command=command)]
 
 
 def _cargo_root(path: str, head_files: Set[str]) -> Optional[str]:
@@ -1229,21 +1229,18 @@ def _cargo_root(path: str, head_files: Set[str]) -> Optional[str]:
     return None
 
 
-def _rust_findings(sb: Sandbox, path: str, output: str, crate: Optional[str]) -> List[Finding]:
+def _rust_findings(sb: Sandbox, path: str, output: str) -> List[Finding]:
     findings: List[Finding] = []
     detail = sb.clean_output(output)
-    command = "cargo check --manifest-path %s/Cargo.toml" % crate if crate else None
     for raw in output.splitlines():
         m = GCC_LINE.match(raw)
         if not m or m.group("sev") != "error":
             continue
-        where = sb.rel(m.group("file"), Path(sb.abs(crate)) if crate else None)
-        findings.append(_compile_finding("rust", where, int(m.group("line")), m.group("msg"),
-                                         "" if findings else detail, command=command))
+        findings.append(_compile_finding("rust", sb.rel(m.group("file")), int(m.group("line")), m.group("msg"),
+                                         "" if findings else detail))
         if len(findings) >= 5:
             break
-    return findings or [_compile_finding("rust", path, None, _first_line(output, "rustc failed."), detail,
-                                         command=command)]
+    return findings or [_compile_finding("rust", path, None, _first_line(output, "rustc failed."), detail)]
 
 
 def check_php(sb: Sandbox, tools: Tools, paths: List[str]) -> List[Finding]:
