@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:32:36",
+  "last_updated": "2026-12-30 15:33:21",
   "languages": [
     {
       "name": "C",
@@ -1839,6 +1839,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "app.py",
+          "size": 1440,
+          "lines": 40,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "functions.py",
           "size": 10537,
           "lines": 183,
@@ -1887,6 +1893,7 @@
         "Egg_Catcher_Game.py",
         "Fibonacci_recursion.py",
         "FidgetSpinner.py",
+        "GMC",
         "HangMan.py",
         "Insert_into_a_Binary_Search_Tree.py",
         "LMS",
@@ -1975,8 +1982,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 134476,
-      "total_lines": 4491
+      "total_size": 135916,
+      "total_lines": 4531
     },
     {
       "name": "Rust",
@@ -2091,6 +2098,16 @@
   ],
   "commits": [
     {
+      "author": "Muhammad Khuzaima",
+      "message": "\ud83c\udf31 Growth Mindset Goal Tracker (#360)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Vaibhav Ramachandra Kottari",
       "message": "Adding agentic ai module (#361)",
       "date": "2026-12-30"
@@ -2104,21 +2121,11 @@
       "author": "Asmita Roy",
       "message": "To-do List App (#365)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Shafaqun Nisa",
-      "message": "solving 3349 leetcode question in cpp (#366)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 279,
-    "total_lines": 14597
+    "total_files": 280,
+    "total_lines": 14637
   }
 }
