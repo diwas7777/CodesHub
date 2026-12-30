@@ -1,8 +1,17 @@
+import { execFileSync } from "node:child_process"
+import { fileURLToPath } from "node:url"
 import { expect, test } from "@playwright/test"
 
 import { expectAccessible, setTheme, waitForIsland } from "./helpers"
 
 const REPO = "https://github.com/diwas7777/CodesHub"
+const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url))
+
+/** Regular files git tracks under `dir`, counted the way the site lists them. */
+function trackedFileCount(dir: string): number {
+  const out = execFileSync("git", ["ls-files", "-s", "-z", "--", dir], { cwd: REPO_ROOT, encoding: "utf8" })
+  return out.split("\0").filter((entry) => /^100(644|755) /.test(entry)).length
+}
 
 test.describe("home page", () => {
   for (const theme of ["light", "dark"] as const) {
@@ -149,7 +158,10 @@ test.describe("project pages", () => {
     await page.goto("/javascript/snake-game-project/")
     await expect(page.getByRole("heading", { level: 1, name: "Snake Game Project" })).toBeVisible()
     const files = page.getByRole("navigation", { name: /Files in/ })
-    await expect(files.getByRole("link")).toHaveCount(18)
+    // Contributors change this folder, so count from git rather than hard-coding a number.
+    const expected = trackedFileCount("Javascript/snake game project")
+    expect(expected).toBeGreaterThan(6) // more than 6 files gets the sidebar layout
+    await expect(files.getByRole("link")).toHaveCount(expected)
 
     const music = page.locator('section[data-file="Javascript/snake game project/main_data/music/music.mp3"]')
     await expect(music).toContainText("is not shown here")
