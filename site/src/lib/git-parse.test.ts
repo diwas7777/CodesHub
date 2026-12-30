@@ -17,16 +17,16 @@ const git = (args: string[], input?: string) =>
 before(() => {
   repo = mkdtempSync(path.join(tmpdir(), "codeshub-git-parse-"))
   git(["init", "-q"])
-  mkdirSync(path.join(repo, "Python"))
-  writeFileSync(path.join(repo, "Python", "hello world.py"), 'print("hi")\n')
-  writeFileSync(path.join(repo, "Python", "run.sh"), "echo hi\n")
-  chmodSync(path.join(repo, "Python", "run.sh"), 0o755)
+  mkdirSync(path.join(repo, "python"))
+  writeFileSync(path.join(repo, "python", "hello world.py"), 'print("hi")\n')
+  writeFileSync(path.join(repo, "python", "run.sh"), "echo hi\n")
+  chmodSync(path.join(repo, "python", "run.sh"), 0o755)
   // Symlinks to a file outside the repository and to git's own config.
-  symlinkSync("/etc/hosts", path.join(repo, "Python", "hosts.py"))
-  symlinkSync("../.git/config", path.join(repo, "Python", "config.py"))
+  symlinkSync("/etc/hosts", path.join(repo, "python", "hosts.py"))
+  symlinkSync("../.git/config", path.join(repo, "python", "config.py"))
   git(["add", "-A"])
   // A submodule entry (gitlink).
-  git(["update-index", "--add", "--cacheinfo", `160000,${"a".repeat(40)},Python/vendored`])
+  git(["update-index", "--add", "--cacheinfo", `160000,${"a".repeat(40)},python/vendored`])
   git(["commit", "-q", "-m", "fixture"])
 })
 
@@ -37,8 +37,8 @@ test("ls-files keeps regular files and drops symlinks and submodules", () => {
   assert.deepEqual(
     entries.map((entry) => [entry.path, entry.mode]),
     [
-      ["Python/hello world.py", "100644"],
-      ["Python/run.sh", "100755"],
+      ["python/hello world.py", "100644"],
+      ["python/run.sh", "100755"],
     ]
   )
 })

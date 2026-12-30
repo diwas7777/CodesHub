@@ -15,7 +15,7 @@ Two kinds of checks run:
 
 * Policy checks: binaries, oversized or empty files, secrets, missing
   extensions, spaces in names, files outside the language folders, and new
-  files outside a topic folder such as Python/sorting/.
+  files outside a topic folder such as python/sorting/.
 * Syntax/compile checks with the toolchains it finds on your PATH (gcc, javac,
   node, rustc, ...). A missing toolchain is skipped with a note.
 
@@ -54,33 +54,33 @@ EXPORT_LIMIT = 5_000_000  # larger files are not copied into the compile sandbox
 
 # Language folder -> extensions that belong in it.
 LANG_FOLDERS: Dict[str, Set[str]] = {
-    "C": {".c", ".h"},
-    "Cpp": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx", ".ipp", ".tpp"},
-    "Csharp": {".cs", ".csx", ".csproj", ".sln"},
-    "Go": {".go", ".mod", ".sum"},
-    "Html": {".html", ".htm", ".css", ".js", ".svg"},
-    "Java": {".java"},
-    "Javascript": {".js", ".mjs", ".cjs", ".jsx", ".html", ".htm", ".css"},
-    "PHP": {".php", ".html", ".htm", ".css", ".js"},
-    "Python": {".py", ".pyi", ".ipynb"},
-    "Rust": {".rs"},
+    "c": {".c", ".h"},
+    "cpp": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx", ".ipp", ".tpp"},
+    "csharp": {".cs", ".csx", ".csproj", ".sln"},
+    "go": {".go", ".mod", ".sum"},
+    "html": {".html", ".htm", ".css", ".js", ".svg"},
+    "java": {".java"},
+    "javascript": {".js", ".mjs", ".cjs", ".jsx", ".html", ".htm", ".css"},
+    "php": {".php", ".html", ".htm", ".css", ".js"},
+    "python": {".py", ".pyi", ".ipynb"},
+    "rust": {".rs"},
     "typescript": {".ts", ".tsx", ".mts", ".cts", ".html", ".htm", ".css"},
     "bash": {".sh", ".bash"},
 }
 
 # The usual extension for a language folder, used in rename suggestions.
 LANG_PRIMARY_EXT = {
-    "C": ".c", "Cpp": ".cpp", "Csharp": ".cs", "Go": ".go", "Html": ".html",
-    "Java": ".java", "Javascript": ".js", "PHP": ".php", "Python": ".py",
-    "Rust": ".rs", "typescript": ".ts", "bash": ".sh",
+    "c": ".c", "cpp": ".cpp", "csharp": ".cs", "go": ".go", "html": ".html",
+    "java": ".java", "javascript": ".js", "php": ".php", "python": ".py",
+    "rust": ".rs", "typescript": ".ts", "bash": ".sh",
 }
 
 # Where a source file with this extension belongs.
 HOME_FOLDER = {
-    ".c": "C", ".cpp": "Cpp", ".cc": "Cpp", ".cxx": "Cpp", ".c++": "Cpp", ".hpp": "Cpp",
-    ".cs": "Csharp", ".go": "Go", ".html": "Html", ".htm": "Html", ".java": "Java",
-    ".js": "Javascript", ".mjs": "Javascript", ".cjs": "Javascript", ".jsx": "Javascript",
-    ".php": "PHP", ".py": "Python", ".ipynb": "Python", ".rs": "Rust",
+    ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".c++": "cpp", ".hpp": "cpp",
+    ".cs": "csharp", ".go": "go", ".html": "html", ".htm": "html", ".java": "java",
+    ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript",
+    ".php": "php", ".py": "python", ".ipynb": "python", ".rs": "rust",
     ".ts": "typescript", ".tsx": "typescript", ".sh": "bash",
 }
 
@@ -543,7 +543,7 @@ def check_file(change: Change, info: FileInfo, ctx: PolicyContext) -> Tuple[List
             add("error", "binary-file", "Binary file committed",
                 "This is a binary file, so reviewers can't read it in the pull request.",
                 "Commit source code as plain text. Images, sounds and fonts are fine inside a project folder, "
-                "for example `Javascript/my_game/img/player.png`.")
+                "for example `javascript/my_game/img/player.png`.")
         return out, False
 
     text = decode(data)
@@ -583,7 +583,7 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
     folders = ", ".join("`%s/`" % f for f in sorted(LANG_FOLDERS, key=str.lower))
 
     if top is None:
-        home = suggest_folder(path) or "Python"
+        home = suggest_folder(path) or "python"
         if ctx.topics:
             topic = suggest_topic([name], ctx.topics) or "<topic>"
             example = "`git mv %s %s/%s/%s`" % (name, home, topic, name)
@@ -610,7 +610,7 @@ def _location_findings(path: str, name: str, ext: str, top: Optional[str], text:
                     % (inside, inside, top))
         else:
             hint = ("Move your files into the language folder they belong to. A multi-file project goes in its own "
-                    "folder inside a topic folder, such as `Python/games/%s/`." % top)
+                    "folder inside a topic folder, such as `python/games/%s/`." % top)
         out.append(Finding(
             structural, "new-top-level-dir", path, "New top-level folder",
             "`%s/` would be a new top-level folder. Snippets go in an existing language folder: %s." % (top, folders),
@@ -926,7 +926,7 @@ LANG_NAMES = {
 def compile_language(path: str) -> Optional[str]:
     ext = split_ext(basename(path))
     if ext == ".h":
-        return "cpp" if top_level(path) == "Cpp" else "c"
+        return "cpp" if top_level(path) == "cpp" else "c"
     return COMPILE_LANG.get(ext)
 
 
@@ -1300,8 +1300,8 @@ def check_go(sb: Sandbox, tools: Tools, paths: List[str], head_files: Set[str],
         # go vet type-checks the file. Type errors come out as "vet: file:line:col: msg" and fail the
         # check; analyzer hints and missing third-party modules (no network here) are only warnings.
         folder = Path(sb.abs(path)).parent
-        # Files in a project folder (Go/<topic>/<project>/) form one package, so they are vetted
-        # together. Single-file snippets, such as those directly in Go/<topic>/, are vetted alone.
+        # Files in a project folder (go/<topic>/<project>/) form one package, so they are vetted
+        # together. Single-file snippets, such as those directly in go/<topic>/, are vetted alone.
         parent = path.rsplit("/", 1)[0]
         files = [basename(path)]
         if project_root(path, topics):

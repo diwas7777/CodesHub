@@ -5,7 +5,7 @@ Thanks for helping. New snippets, fixes for broken ones, clearer comments and be
 This guide explains how to get your pull request merged quickly. The short version:
 
 1. **Claim an issue** and wait to be assigned.
-2. **Add one snippet** to the right topic folder, such as `Python/sorting/`, with a clear name and an extension.
+2. **Add one snippet** to the right topic folder, such as `python/sorting/`, with a clear name and an extension.
 3. **Run the checks** locally, then open a pull request that says `Closes #<issue>`.
 
 ---
@@ -39,26 +39,28 @@ Every file lives in a **topic folder** inside the folder for its language:
 <Language>/<topic>/<file>
 ```
 
-For example, a merge sort in Python goes in `Python/sorting/merge_sort.py`, and a Java inheritance demo goes in `Java/oop/inheritance.java`. **Don't add files directly to a language folder, to the top of the repository, or to a new top-level folder.** The checks reject all three.
+For example, a merge sort in Python goes in `python/sorting/merge_sort.py`, and a Java inheritance demo goes in `java/oop/inheritance.java`. **Don't add files directly to a language folder, to the top of the repository, or to a new top-level folder.** The checks reject all three.
 
 ### Language folders
 
 | Folder | Language | Extensions |
 |---|---|---|
-| `C/` | C | `.c`, `.h` |
-| `Cpp/` | C++ | `.cpp`, also `.cc`, `.hpp` and `.h` |
-| `Csharp/` | C# | `.cs` |
-| `Go/` | Go | `.go` |
-| `Html/` | HTML and CSS | `.html`, `.css`, `.js` |
-| `Java/` | Java | `.java` |
-| `Javascript/` | JavaScript | `.js`, also `.mjs` and `.jsx` |
-| `PHP/` | PHP | `.php` |
-| `Python/` | Python 3 | `.py`, `.ipynb` |
-| `Rust/` | Rust | `.rs` |
+| `c/` | C | `.c`, `.h` |
+| `cpp/` | C++ | `.cpp`, also `.cc`, `.hpp` and `.h` |
+| `csharp/` | C# | `.cs` |
+| `go/` | Go | `.go` |
+| `html/` | HTML and CSS | `.html`, `.css`, `.js` |
+| `java/` | Java | `.java` |
+| `javascript/` | JavaScript | `.js`, also `.mjs` and `.jsx` |
+| `php/` | PHP | `.php` |
+| `python/` | Python 3 | `.py`, `.ipynb` |
+| `rust/` | Rust | `.rs` |
 | `typescript/` | TypeScript | `.ts`, `.tsx` |
 | `bash/` | Shell | `.sh` |
 
-Folder names are case-sensitive. Use `Cpp/`, not `C++/` or `cpp/`, and `sorting/`, not `Sorting/`.
+Folder names are lowercase and case-sensitive. Use `cpp/`, not `Cpp/` or `C++/`, and `sorting/`, not `Sorting/`.
+
+On 30 December 2026 the language folders were renamed to lowercase and every file moved into a topic folder. If you cloned or forked the repository before then, make a fresh clone. On macOS and Windows an old clone can keep showing the old folder names, such as `Python/`, after you pull.
 
 ### Topics
 
@@ -66,23 +68,23 @@ Pick the topic that fits best. The list lives in [`.github/topics.json`](.github
 
 | Folder | Topic | What goes there | Example |
 |---|---|---|---|
-| `basics/` | Basics | Hello world, input and output, variables, loops, conditionals and simple arithmetic such as addition, area, even or odd and temperature conversion | `C/basics/area_of_circle.c` |
-| `patterns/` | Patterns | Star, pyramid, number and character patterns, plus turtle drawings | `Python/patterns/butterfly_pattern.py` |
-| `math/` | Math | Factorial, Fibonacci, primes, Armstrong numbers, GCD, number palindromes, base conversion, fast exponentiation, the Chinese remainder theorem and FFT | `C/math/armstrong.c` |
-| `strings/` | Strings | Palindromes, anagrams, pangrams, word counts and reversing text | `Python/strings/Valid_Anagram.py` |
-| `sorting/` | Sorting | Sorting algorithms | `Cpp/sorting/Radix_sort.cpp` |
-| `searching/` | Searching | Searching algorithms | `Python/searching/binary_search.py` |
-| `data-structures/` | Data structures | Arrays, linked lists, stacks, queues, trees, heaps, hash maps and hash sets | `Cpp/data-structures/avl_tree.cpp` |
-| `graphs/` | Graphs | BFS and DFS, shortest paths, minimum spanning trees and the travelling salesman problem | `Cpp/graphs/dijkstra_shortest_path.cpp` |
-| `dynamic-programming/` | Dynamic programming | Knapsack, longest common subsequence, matrix chain multiplication and similar problems | `Cpp/dynamic-programming/0-1_Knapsack.cpp` |
-| `backtracking/` | Recursion and backtracking | Sudoku, N-Queens, Tower of Hanoi, permutations, generating parentheses and the knight's tour | `Python/backtracking/sudoku_solver.py` |
-| `problems/` | Coding problems | LeetCode, GeeksforGeeks and interview problems that don't fit another topic | `Cpp/problems/trapRainWater.cpp` |
-| `oop/` | Object-oriented programming | Classes, objects, constructors, inheritance, interfaces and polymorphism | `Java/oop/inheritance.java` |
-| `cryptography/` | Cryptography | Ciphers, encryption and hashing | `Cpp/cryptography/Caesar_Cipher.cpp` |
-| `networking/` | Networking and systems | Error detection with CRC, checksums, Hamming codes and VRC, CPU scheduling, sockets, email and system checks | `C/networking/hamming.c` |
-| `security/` | Security tools | Scanners, password crackers and spoofers, under the rules in [section 7](#7-security-tools) | `Python/security/nmap_scanner.py` |
-| `games/` | Games | Games of any size | `Python/games/tictactoe.py` |
-| `apps/` | Apps and utilities | Command-line, desktop and web apps and tools, such as to-do lists, password tools, calculators, shopping lists, APIs, AI agents and web pages | `Java/apps/ToDoListApp.java` |
+| `basics/` | Basics | Hello world, input and output, variables, loops, conditionals and simple arithmetic such as addition, area, even or odd and temperature conversion | `c/basics/area_of_circle.c` |
+| `patterns/` | Patterns | Star, pyramid, number and character patterns, plus turtle drawings | `python/patterns/butterfly_pattern.py` |
+| `math/` | Math | Factorial, Fibonacci, primes, Armstrong numbers, GCD, number palindromes, base conversion, fast exponentiation, the Chinese remainder theorem and FFT | `c/math/armstrong.c` |
+| `strings/` | Strings | Palindromes, anagrams, pangrams, word counts and reversing text | `python/strings/Valid_Anagram.py` |
+| `sorting/` | Sorting | Sorting algorithms | `cpp/sorting/Radix_sort.cpp` |
+| `searching/` | Searching | Searching algorithms | `python/searching/binary_search.py` |
+| `data-structures/` | Data structures | Arrays, linked lists, stacks, queues, trees, heaps, hash maps and hash sets | `cpp/data-structures/avl_tree.cpp` |
+| `graphs/` | Graphs | BFS and DFS, shortest paths, minimum spanning trees and the travelling salesman problem | `cpp/graphs/dijkstra_shortest_path.cpp` |
+| `dynamic-programming/` | Dynamic programming | Knapsack, longest common subsequence, matrix chain multiplication and similar problems | `cpp/dynamic-programming/0-1_Knapsack.cpp` |
+| `backtracking/` | Recursion and backtracking | Sudoku, N-Queens, Tower of Hanoi, permutations, generating parentheses and the knight's tour | `python/backtracking/sudoku_solver.py` |
+| `problems/` | Coding problems | LeetCode, GeeksforGeeks and interview problems that don't fit another topic | `cpp/problems/trapRainWater.cpp` |
+| `oop/` | Object-oriented programming | Classes, objects, constructors, inheritance, interfaces and polymorphism | `java/oop/inheritance.java` |
+| `cryptography/` | Cryptography | Ciphers, encryption and hashing | `cpp/cryptography/Caesar_Cipher.cpp` |
+| `networking/` | Networking and systems | Error detection with CRC, checksums, Hamming codes and VRC, CPU scheduling, sockets, email and system checks | `c/networking/hamming.c` |
+| `security/` | Security tools | Scanners, password crackers and spoofers, under the rules in [section 7](#7-security-tools) | `python/security/nmap_scanner.py` |
+| `games/` | Games | Games of any size | `python/games/tictactoe.py` |
+| `apps/` | Apps and utilities | Command-line, desktop and web apps and tools, such as to-do lists, password tools, calculators, shopping lists, APIs, AI agents and web pages | `java/apps/ToDoListApp.java` |
 
 If nothing fits, ask in your issue before you start. A maintainer can add a topic to `topics.json`.
 
@@ -91,11 +93,11 @@ If nothing fits, ask in your issue before you start. A maintainer can add a topi
 A program with several files, such as a browser game, a Flask app or a Cargo crate, is a **project**. It gets its own folder inside a topic:
 
 ```text
-Javascript/games/snake_game_project/
+javascript/games/snake_game_project/
 ├── index.html
 ├── CSS/style.css
 └── main_data/music/food.mp3
-Rust/games/rock_paper_scissors/
+rust/games/rock_paper_scissors/
 ├── Cargo.toml
 └── src/main.rs
 ```
@@ -152,8 +154,8 @@ These **file rules** fail the check:
 - Compiled programs or other binary files. Images, sounds and fonts are fine inside a language folder.
 - Files over 1 MB, empty files, and files saved as UTF-16 instead of UTF-8.
 - `.env` files, private keys, and code containing something that looks like a real API key or token.
-- New files with no extension, with spaces in their name, or with an extension that doesn't belong in their folder, such as a `.java` file in `Python/`.
-- New files outside a topic folder. That means files directly in a language folder such as `Python/`, or in a folder that `.github/topics.json` doesn't list. The message lists the topics and suggests the closest one.
+- New files with no extension, with spaces in their name, or with an extension that doesn't belong in their folder, such as a `.java` file in `python/`.
+- New files outside a topic folder. That means files directly in a language folder such as `python/`, or in a folder that `.github/topics.json` doesn't list. The message lists the topics and suggests the closest one.
 - File or folder names starting with `-`, symbolic links and Git submodules. Snippets must be regular files.
 - New files at the top of the repository, or in a new top-level folder.
 - `requirements.txt` lines that `pip` can't read.
@@ -205,7 +207,7 @@ The script checks committed files, so commit first. These options help:
    ```bash
    git checkout -b add-python-binary-search
    ```
-3. **Add your file** to its topic folder, such as `Python/searching/binary_search.py`, and commit with a clear message, such as `Add binary search in Python`.
+3. **Add your file** to its topic folder, such as `python/searching/binary_search.py`, and commit with a clear message, such as `Add binary search in Python`.
 4. **Run the checks** as shown above.
 5. **Push** and open a pull request to `main`. Fill in the template and add `Closes #<issue number>`.
 

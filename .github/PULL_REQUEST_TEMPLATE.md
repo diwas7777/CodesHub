@@ -8,7 +8,7 @@ Closes #<!-- issue number; please claim the issue and get assigned before openin
 
 ### Checklist
 
-- [ ] My file is in a topic folder inside its language folder, such as `Python/sorting/`. It is not in the repository root, directly in a language folder or in a new top-level folder.
+- [ ] My file is in a topic folder inside its language folder, such as `python/sorting/`. It is not in the repository root, directly in a language folder or in a new top-level folder.
 - [ ] The file name is descriptive, has the right extension, such as `.py`, `.cpp` or `.java`, and has no spaces.
 - [ ] The code compiles or runs. I checked with `python3 .github/scripts/check_pr.py`.
 - [ ] I committed only source files. There are no compiled programs, no `.exe`, `.class` or `a.out` files, no `.env` files and no archives.

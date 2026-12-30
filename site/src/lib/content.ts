@@ -58,7 +58,7 @@ export interface FileHistory {
 export type SkipReason = "binary" | "too-large" | "unreadable"
 
 export interface SourceFile {
-  /** Repository-relative path, e.g. `Javascript/Calculator/index.html`. */
+  /** Repository-relative path, e.g. `javascript/Calculator/index.html`. */
   path: string
   /** Path relative to the snippet's topic folder or the project folder. */
   relativePath: string

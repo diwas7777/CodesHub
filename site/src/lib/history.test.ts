@@ -28,19 +28,19 @@ const code = (name: string) =>
 before(() => {
   repo = mkdtempSync(path.join(tmpdir(), "codeshub-history-"))
   git("init", "-q")
-  write("Python/sort.py", code("sort"))
-  write("Python/old.py", code("old"))
+  write("python/sort.py", code("sort"))
+  write("python/old.py", code("old"))
   commit("add sort and old")
-  write("Python/sort.py", `${code("sort")}print("edited")\n`)
+  write("python/sort.py", `${code("sort")}print("edited")\n`)
   commit("edit sort")
-  mkdirSync(path.join(repo, "Python/sorting"))
-  renameSync(path.join(repo, "Python/sort.py"), path.join(repo, "Python/sorting/sort.py"))
+  mkdirSync(path.join(repo, "python/sorting"))
+  renameSync(path.join(repo, "python/sort.py"), path.join(repo, "python/sorting/sort.py"))
   commit("move sort into a topic folder")
-  rmSync(path.join(repo, "Python/old.py"))
+  rmSync(path.join(repo, "python/old.py"))
   commit("delete old")
-  write("Python/old.py", "print('a different file')\n")
+  write("python/old.py", "print('a different file')\n")
   commit("reuse the old path")
-  write("Python/sorting/sort.py", `${code("sort")}print("edited")\nprint("again")\n`)
+  write("python/sorting/sort.py", `${code("sort")}print("edited")\nprint("again")\n`)
   commit("edit sort again")
 })
 
@@ -72,7 +72,7 @@ test("git log --name-status is parsed, renames included", () => {
   )
   const move = commits[3]
   assert.deepEqual(move.changes, [
-    { status: "R", from: "Python/sort.py", path: "Python/sorting/sort.py", similarity: 100 },
+    { status: "R", from: "python/sort.py", path: "python/sorting/sort.py", similarity: 100 },
   ])
   assert.equal(move.author, "Test")
   assert.match(move.date, /^\d{4}-\d{2}-\d{2}T.*Z$/)
@@ -81,13 +81,13 @@ test("git log --name-status is parsed, renames included", () => {
 test("renames are followed and pure moves are not content changes", () => {
   const commits = log()
   const files = Object.fromEntries(commits.map((c, index) => [c.subject, followRenames(commits)[index]]))
-  assert.deepEqual(files["edit sort again"], ["Python/sorting/sort.py"])
+  assert.deepEqual(files["edit sort again"], ["python/sorting/sort.py"])
   assert.deepEqual(files["move sort into a topic folder"], [])
-  assert.deepEqual(files["edit sort"], ["Python/sorting/sort.py"])
+  assert.deepEqual(files["edit sort"], ["python/sorting/sort.py"])
   // The deleted file's history does not leak into the new file at the same path.
-  assert.deepEqual(files["reuse the old path"], ["Python/old.py"])
+  assert.deepEqual(files["reuse the old path"], ["python/old.py"])
   assert.deepEqual(files["delete old"], [])
-  assert.deepEqual(files["add sort and old"], ["Python/sorting/sort.py"])
+  assert.deepEqual(files["add sort and old"], ["python/sorting/sort.py"])
 })
 
 test("a rename with edits counts as a content change", () => {
@@ -98,7 +98,7 @@ test("a rename with edits counts as a content change", () => {
       email: "a@example.com",
       date: "2026-01-02T00:00:00.000Z",
       subject: "move and edit",
-      changes: [{ status: "R", from: "C/a.c", path: "C/basics/a.c", similarity: 87 }],
+      changes: [{ status: "R", from: "c/a.c", path: "c/basics/a.c", similarity: 87 }],
     },
     {
       sha: "a",
@@ -106,14 +106,14 @@ test("a rename with edits counts as a content change", () => {
       email: "a@example.com",
       date: "2026-01-01T00:00:00.000Z",
       subject: "add",
-      changes: [{ status: "A", path: "C/a.c" }],
+      changes: [{ status: "A", path: "c/a.c" }],
     },
   ]
-  assert.deepEqual(followRenames(commits), [["C/basics/a.c"], ["C/basics/a.c"]])
+  assert.deepEqual(followRenames(commits), [["c/basics/a.c"], ["c/basics/a.c"]])
 })
 
 test("quoted paths are unquoted", () => {
-  assert.equal(unquote('"Python/tab\\there.py"'), "Python/tab\there.py")
-  assert.equal(unquote('"Python/caf\\303\\251.py"'), "Python/café.py")
-  assert.equal(unquote("Python/plain.py"), "Python/plain.py")
+  assert.equal(unquote('"python/tab\\there.py"'), "python/tab\there.py")
+  assert.equal(unquote('"python/caf\\303\\251.py"'), "python/café.py")
+  assert.equal(unquote("python/plain.py"), "python/plain.py")
 })

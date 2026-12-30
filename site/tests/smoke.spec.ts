@@ -93,7 +93,7 @@ test.describe("language page", () => {
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Home")
 
     // One section per topic folder that has files, in the order of topics.json.
-    const expected = topicList().filter((topic) => topicEntryCount("Python", topic.slug) > 0)
+    const expected = topicList().filter((topic) => topicEntryCount("python", topic.slug) > 0)
     expect(expected.length).toBeGreaterThan(5)
     const sections = page.getByTestId("entry-list").locator("section[data-topic]")
     await expect(sections).toHaveCount(expected.length)
@@ -102,9 +102,9 @@ test.describe("language page", () => {
     ).toEqual(expected.map((topic) => topic.slug))
     const sorting = page.getByRole("region", { name: /^Sorting/ })
     await expect(sorting.getByRole("heading", { level: 2 })).toHaveText(
-      `Sorting${topicEntryCount("Python", "sorting")}`
+      `Sorting${topicEntryCount("python", "sorting")}`
     )
-    await expect(sorting.getByRole("link")).toHaveCount(topicEntryCount("Python", "sorting"))
+    await expect(sorting.getByRole("link")).toHaveCount(topicEntryCount("python", "sorting"))
 
     // The jump navigation links to every section.
     const jump = page.getByRole("navigation", { name: "Topics in Python" }).getByRole("link")
@@ -135,7 +135,7 @@ test.describe("language page", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
     await expect(crumbs.getByRole("link", { name: "Python" })).toHaveAttribute("href", "/python/")
     await expect(page.getByRole("list", { name: "Sorting in Python" }).getByRole("link")).toHaveCount(
-      topicEntryCount("Python", "sorting")
+      topicEntryCount("python", "sorting")
     )
     await expect(page.getByRole("link", { name: "Sorting in every language" })).toHaveAttribute(
       "href",
@@ -150,16 +150,16 @@ test.describe("topic pages", () => {
     await page.goto("/topics/")
     await expect(page.getByRole("heading", { level: 1, name: "Topics" })).toBeVisible()
     const languageFolders = [
-      "C",
-      "Cpp",
-      "Csharp",
-      "Go",
-      "Html",
-      "Java",
-      "Javascript",
-      "PHP",
-      "Python",
-      "Rust",
+      "c",
+      "cpp",
+      "csharp",
+      "go",
+      "html",
+      "java",
+      "javascript",
+      "php",
+      "python",
+      "rust",
       "typescript",
     ]
     const expected = topicList().filter((topic) =>
@@ -182,12 +182,12 @@ test.describe("topic pages", () => {
       page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Topics" })
     ).toHaveAttribute("href", "/topics/")
     const languageFolders: [string, string][] = [
-      ["C", "c"],
-      ["Cpp", "cpp"],
-      ["Go", "go"],
-      ["Java", "java"],
-      ["Python", "python"],
-      ["Rust", "rust"],
+      ["c", "c"],
+      ["cpp", "cpp"],
+      ["go", "go"],
+      ["java", "java"],
+      ["python", "python"],
+      ["rust", "rust"],
     ]
     for (const [folder, slug] of languageFolders) {
       const count = topicEntryCount(folder, "sorting")
@@ -222,15 +222,15 @@ test.describe("snippet page", () => {
 
     await expect(page.getByRole("link", { name: "View on GitHub (matrix.py)" })).toHaveAttribute(
       "href",
-      `${REPO}/blob/main/Python/math/matrix.py`
+      `${REPO}/blob/main/python/math/matrix.py`
     )
     await expect(page.getByRole("link", { name: "Edit on GitHub (matrix.py)" })).toHaveAttribute(
       "href",
-      `${REPO}/edit/main/Python/math/matrix.py`
+      `${REPO}/edit/main/python/math/matrix.py`
     )
     await expect(page.getByRole("link", { name: "Raw (matrix.py)" })).toHaveAttribute(
       "href",
-      "https://raw.githubusercontent.com/diwas7777/CodesHub/main/Python/math/matrix.py"
+      "https://raw.githubusercontent.com/diwas7777/CodesHub/main/python/math/matrix.py"
     )
     await expect(page.getByText("Last updated")).toBeVisible()
 
@@ -245,7 +245,7 @@ test.describe("snippet page", () => {
   })
 
   test("titles and links come from file names", async ({ page }) => {
-    const file = trackedFiles("Cpp/problems/").find((path) => path.includes("Leetcode-363"))
+    const file = trackedFiles("cpp/problems/").find((path) => path.includes("Leetcode-363"))
     expect(file).toBeDefined()
     await page.goto("/cpp/problems/leetcode-363-max-sum-of-rectangle-no-larger-than-k-cpp/")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -298,18 +298,18 @@ test.describe("project pages", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Snake Game Project" })).toBeVisible()
     const files = page.getByRole("navigation", { name: /Files in/ })
     // Contributors change this folder, so count from git rather than hard-coding a number.
-    const expected = trackedFileCount("Javascript/games/snake_game_project")
+    const expected = trackedFileCount("javascript/games/snake_game_project")
     expect(expected).toBeGreaterThan(6) // more than 6 files gets the sidebar layout
     await expect(files.getByRole("link")).toHaveCount(expected)
 
     const music = page.locator(
-      'section[data-file="Javascript/games/snake_game_project/main_data/music/music.mp3"]'
+      'section[data-file="javascript/games/snake_game_project/main_data/music/music.mp3"]'
     )
     await expect(music).toContainText("is not shown here")
     await expect(music.locator("pre")).toHaveCount(0)
     await expect(music.getByRole("link", { name: "View on GitHub (music.mp3)" }).first()).toHaveAttribute(
       "href",
-      `${REPO}/blob/main/Javascript/games/snake_game_project/main_data/music/music.mp3`
+      `${REPO}/blob/main/javascript/games/snake_game_project/main_data/music/music.mp3`
     )
     await expectAccessible(page)
   })
@@ -337,7 +337,7 @@ test.describe("command palette", () => {
 
     await page.keyboard.press("ControlOrMeta+k")
     await expect(dialog).toBeVisible()
-    await page.keyboard.type("Python/math/matrix.py")
+    await page.keyboard.type("python/math/matrix.py")
     await expect(dialog.getByRole("option", { name: /Matrix/ }).first()).toBeVisible()
     await expect(dialog.getByRole("option", { name: /Matrix/ }).first()).toContainText("Math")
     await page.keyboard.press("Enter")
@@ -408,7 +408,7 @@ test("search index and sitemap are generated", async ({ request }) => {
   expect(index.languages).toHaveLength(11)
   expect(index.entries.length).toBeGreaterThan(200)
   expect(index.topics.map((topic: { slug: string }) => topic.slug)).toContain("sorting")
-  const matrix = index.entries.find((entry: { path: string }) => entry.path === "Python/math/matrix.py")
+  const matrix = index.entries.find((entry: { path: string }) => entry.path === "python/math/matrix.py")
   expect(matrix).toMatchObject({ topic: "math", url: "/python/math/matrix-py/", language: "python" })
   const sitemap = await (await request.get("/sitemap-0.xml")).text()
   expect(sitemap).toContain("https://codeshub.diwas.info.np/python/math/matrix-py/")

@@ -41,9 +41,9 @@ test("extensions are stripped, dotfiles keep their name", () => {
 
 test("paths are encoded per segment", () => {
   assert.equal(
-    encodePath("Javascript/snake game project/index.html"),
-    "Javascript/snake%20game%20project/index.html"
+    encodePath("javascript/snake game project/index.html"),
+    "javascript/snake%20game%20project/index.html"
   )
-  assert.equal(encodePath("Cpp/Radix_sort.c++"), "Cpp/Radix_sort.c%2B%2B")
-  assert.equal(encodePath("Csharp/a#b.cs"), "Csharp/a%23b.cs")
+  assert.equal(encodePath("cpp/Radix_sort.c++"), "cpp/Radix_sort.c%2B%2B")
+  assert.equal(encodePath("csharp/a#b.cs"), "csharp/a%23b.cs")
 })

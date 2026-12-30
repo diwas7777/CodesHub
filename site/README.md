@@ -65,8 +65,8 @@ The content model is built once per build in [`src/lib/content.ts`](src/lib/cont
 2. **Languages.** Only top-level folders listed in [`src/languages.ts`](src/languages.ts) are published. Every other folder, such as `bash/` or `guide/`, is ignored.
 3. **Topics.** [`.github/topics.json`](../.github/topics.json) lists the topics in display order, each with a `slug`, a `name` and a `description`. The PR checker reads the same file. The site reads it from git like everything else, and the build stops with a clear message if the file is missing or malformed.
 4. **Snippets and projects.** [`placeFile`](src/lib/topics.ts) decides where each file belongs:
-   - A file directly inside a topic folder is a **snippet**. `Python/sorting/merge_sort.py` becomes `/python/sorting/merge-sort-py/`.
-   - Each subfolder of a topic folder is a **project** with all the files below it. `Javascript/games/snake_game_project/` becomes `/javascript/games/snake-game-project/`.
+   - A file directly inside a topic folder is a **snippet**. `python/sorting/merge_sort.py` becomes `/python/sorting/merge-sort-py/`.
+   - Each subfolder of a topic folder is a **project** with all the files below it. `javascript/games/snake_game_project/` becomes `/javascript/games/snake-game-project/`.
    - Anything else goes to the **Other** topic with the same rules one level up. A file directly in a language folder is a snippet, and any folder that isn't a known topic is a project. The build never fails because of an unknown topic folder. The PR checker stops new files like that, so Other is normally empty. An empty topic gets no pages.
    - Projects with up to six files get tabs. Larger ones get a file sidebar.
 5. **Titles and URLs.**
@@ -184,7 +184,7 @@ After switching, run the **Site** workflow once from the Actions tab, or push an
 
 ## Troubleshooting
 
-- **`URL collision in /python/sorting/: "Python/sorting/a-b.py" and "Python/sorting/a_b.py" both become "a-b-py"`.** Rename one of the files.
+- **`URL collision in /python/sorting/: "python/sorting/a-b.py" and "python/sorting/a_b.py" both become "a-b-py"`.** Rename one of the files.
 - **`.github/topics.json: ...`.** The topic list is missing or malformed. The message names the problem.
 - **A snippet shows up under Other.** It is not inside a topic folder listed in `topics.json`. Move it with `git mv` into `<Language>/<topic>/`.
 - **`The repository is a shallow clone…`.** Run `git fetch --unshallow`, or use `fetch-depth: 0` in CI.

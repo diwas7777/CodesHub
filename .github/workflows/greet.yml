@@ -33,7 +33,7 @@ jobs:
             Welcome to CodesHub, and thanks for opening your first issue!
 
             - **Want to write this snippet yourself?** Say so in a comment and wait until a maintainer assigns the issue to you before you open a pull request. Claiming first means two people don't build the same thing.
-            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains which language and topic folder your file goes in, such as `Python/sorting/`, and how to name it.
+            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains which language and topic folder your file goes in, such as `python/sorting/`, and how to name it.
 
             Maintainers aim to reply within a week.
           pr_message: |
