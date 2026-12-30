@@ -1,7 +1,10 @@
 {
-  "name": "site",
-  "type": "module",
+  "name": "codeshub-site",
   "version": "0.0.1",
+  "private": true,
+  "description": "The CodesHub website: a static snippet browser generated from the repository.",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -9,7 +12,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "node --test src/lib/*.test.ts",
+    "test:e2e": "playwright test",
+    "test": "pnpm test:unit && pnpm test:e2e"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
@@ -17,8 +27,6 @@
     "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/geist-mono": "^6.0.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "astro": "^7.5.5",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
@@ -38,6 +46,8 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
