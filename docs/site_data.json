@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:13:21",
+  "last_updated": "2026-12-30 15:19:07",
   "languages": [
     {
       "name": "C",
@@ -857,6 +857,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "ToDoListApp.java",
+          "size": 4487,
+          "lines": 152,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "add_two_numbers.java",
           "size": 318,
           "lines": 15,
@@ -1017,6 +1023,7 @@
         "RazorPay",
         "ReverseStringWordWise.java",
         "ShoppingList.java",
+        "ToDoListApp.java",
         "add_two_numbers.java",
         "arrayList",
         "exchangeValues",
@@ -1033,8 +1040,8 @@
         "spy number in java",
         "switchCase"
       ],
-      "total_size": 36198,
-      "total_lines": 1465
+      "total_size": 40685,
+      "total_lines": 1617
     },
     {
       "name": "Javascript",
@@ -2077,6 +2084,16 @@
   ],
   "commits": [
     {
+      "author": "Asmita Roy",
+      "message": "To-do List App (#365)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Shafaqun Nisa",
       "message": "solving 3349 leetcode question in cpp (#366)",
       "date": "2026-12-30"
@@ -2090,21 +2107,11 @@
       "author": "Syed Khan",
       "message": "feat(cpp): add cash register example with greedy change + integer cents (#382)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Harshit Kumar Pandey",
-      "message": "Implement Dijkstra's algorithm for shortest paths (#367)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 277,
-    "total_lines": 14407
+    "total_files": 278,
+    "total_lines": 14559
   }
 }
