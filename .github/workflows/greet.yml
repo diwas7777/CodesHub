@@ -1,0 +1,46 @@
+# Welcomes people opening their first issue or pull request.
+#
+# Security: `pull_request_target` gives the token permission to comment on
+# pull requests from forks. This workflow has no checkout step and never runs
+# pull request code; it only posts a fixed message.
+name: Greet first-time contributors
+
+on:
+  pull_request_target:
+    types: [opened]
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  greet:
+    name: Say hello
+    # Skip maintainers, people with merged work already, and bots.
+    if: >-
+      !endsWith(github.actor, '[bot]') &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'),
+        github.event.pull_request.author_association || github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post a welcome message
+        uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: |
+            👋 Welcome to CodesHub, and thanks for opening your first issue!
+
+            - **Want to write this snippet yourself?** Say so in a comment and wait until a maintainer assigns the issue to you before you open a pull request. Claiming first means two people don't build the same thing.
+            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains which folder your file goes in and how to name it.
+
+            Maintainers aim to reply within a week.
+          pr_message: |
+            👋 Thanks for your first pull request to CodesHub!
+
+            - **Automated checks** run on every pull request. They look for files in the wrong folder, compiled programs, empty files, secrets and code that doesn't compile. If a check fails, open its **Details** link: the summary says what's wrong and how to fix it.
+            - **Link an issue** by adding `Closes #<number>` to the description. Next time, comment on the issue and wait to be assigned before you start, so nobody duplicates your work.
+            - The [contributing guide](${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md) has the details, including how to run the checks on your own computer.
+
+            Maintainers aim to reply within a week. Thanks for contributing!

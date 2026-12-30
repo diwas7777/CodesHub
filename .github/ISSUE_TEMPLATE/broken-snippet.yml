@@ -1,0 +1,42 @@
+name: Broken snippet
+description: Report a file that doesn't compile, crashes or gives wrong results.
+title: "[Broken]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! The more precise you are, the faster it gets fixed.
+  - type: input
+    id: path
+    attributes:
+      label: File path
+      description: The path of the broken file in the repository.
+      placeholder: Cpp/binary_search.cpp
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: Paste the compiler or runtime error, if there is one. No need for backticks.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: How did you run it?
+      description: Compiler or interpreter and version, and your operating system.
+      placeholder: g++ 13 on Ubuntu 24.04
+  - type: checkboxes
+    id: claim
+    attributes:
+      label: Fixing it
+      options:
+        - label: I'd like to fix this. I'll wait to be assigned before opening a pull request.
+          required: false

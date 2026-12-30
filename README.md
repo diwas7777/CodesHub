@@ -44,14 +44,17 @@ We warmly welcome contributions to CodesHub! Your help makes this repository a r
 
 ### Contribution Guidelines
 
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before you start. It explains how to claim an issue, which folder your file goes in, how to name it, and how to run the automated checks on your own computer.
+
+*   **Claim an Issue First:** Comment on an issue and wait to be assigned, so two people don't write the same snippet.
 *   **Fork the Repository:** Start by forking CodesHub.
 *   **Create a New Branch:** Name it descriptively (e.g., `add-python-binary-search`).
 *   **Code Quality:**
     *   Ensure your code is well-commented and readable.
-    *   Add tests if applicable.
+    *   Make sure it compiles. Automated checks verify this on every pull request.
 *   **Pull Requests:**
     *   Submit clear and focused PRs.
-    *   Reference any related issues.
+    *   Reference the issue you claimed (`Closes #123`).
 *   **What to Contribute:**
     *   New code examples, improvements, bug fixes, documentation enhancements.
 *   **Code of Conduct:**
@@ -60,11 +63,13 @@ We warmly welcome contributions to CodesHub! Your help makes this repository a r
 
 ### Steps to Contribute
 
-1.  **Fork** the repository.
-2.  Create a **new branch**: `git checkout -b my-new-feature`
-3.  Make your changes and **commit**: `git commit -am 'Add some feature'`
-4.  **Push** to the branch: `git push origin my-new-feature`
-5.  Create a **Pull Request**.
+1.  **Claim** an issue and wait to be assigned.
+2.  **Fork** the repository.
+3.  Create a **new branch**: `git checkout -b my-new-feature`
+4.  Make your changes and **commit**: `git commit -am 'Add some feature'`
+5.  **Check** your changes: `python3 .github/scripts/check_pr.py`
+6.  **Push** to the branch: `git push origin my-new-feature`
+7.  Create a **Pull Request**.
 
 We appreciate your contributions! 🚀
 

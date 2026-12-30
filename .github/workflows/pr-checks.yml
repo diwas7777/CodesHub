@@ -1,0 +1,54 @@
+# Checks every pull request for common problems: compiled binaries, secrets,
+# empty files, files outside the language folders, and code that doesn't
+# compile. The logic lives in .github/scripts/check_pr.py, which contributors
+# can also run locally.
+#
+# Security: this workflow uses `pull_request`, never `pull_request_target`, so
+# fork code gets a read-only token and no secrets. The checker only parses and
+# compiles the changed files; it never runs them. It is taken from the base
+# branch, so a pull request can't switch its own checks off by editing it.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # the checker needs the merge base with the target branch
+          persist-credentials: false
+
+      - name: Check changed files
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          checker="$RUNNER_TEMP/check_pr.py"
+          if git cat-file -e "origin/$BASE_REF:.github/scripts/check_pr.py" 2>/dev/null; then
+            git show "origin/$BASE_REF:.github/scripts/check_pr.py" > "$checker"
+          else
+            echo "::notice::The base branch has no checker yet, so this run uses the copy in the pull request."
+            cp .github/scripts/check_pr.py "$checker"
+          fi
+
+          args=(--base "origin/$BASE_REF" --head HEAD)
+          # Maintainers may add root files or top-level folders; for them those are warnings.
+          case "$AUTHOR_ASSOCIATION" in
+            OWNER|MEMBER|COLLABORATOR) args+=(--maintainer) ;;
+          esac
+          python3 -I "$checker" "${args[@]}"
