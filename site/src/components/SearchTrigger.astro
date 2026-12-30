@@ -18,6 +18,7 @@ const { variant, placeholder = "Search snippets…", class: className } = Astro.
     type="button"
     data-search-trigger
     aria-haspopup="dialog"
+    aria-expanded="false"
     aria-keyshortcuts="Meta+K Control+K"
     class={cn(
       "inline-flex h-9 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground sm:w-48 sm:pr-1.5 lg:w-60 dark:bg-input/30",
@@ -35,6 +36,7 @@ const { variant, placeholder = "Search snippets…", class: className } = Astro.
     type="button"
     data-search-trigger
     aria-haspopup="dialog"
+    aria-expanded="false"
     aria-keyshortcuts="Meta+K Control+K"
     class={cn(
       "group flex h-12 w-full items-center gap-3 rounded-lg border border-input bg-background px-4 text-left text-base text-muted-foreground shadow-sm transition-colors hover:border-ring/60 hover:text-foreground dark:bg-input/30",
