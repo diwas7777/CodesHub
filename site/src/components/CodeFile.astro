@@ -1,0 +1,112 @@
+---
+import {
+  ExternalLinkIcon,
+  FileArchiveIcon,
+  FileAudioIcon,
+  FileIcon,
+  FileImageIcon,
+  FileTextIcon,
+  PencilIcon,
+} from "lucide-react"
+
+import CopyButton from "@/components/islands/CopyButton"
+import { buttonVariants } from "@/components/ui/button"
+import type { SourceFile } from "@/lib/content"
+import { formatBytes, plural } from "@/lib/format"
+import { highlight } from "@/lib/highlight"
+import { github } from "@/lib/repo"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  file: SourceFile
+  /** Label shown in the header (defaults to the file's relative path). */
+  label?: string
+  headingLevel?: 2 | 3
+  id?: string
+  class?: string
+}
+
+const { file, label = file.relativePath, headingLevel = 2, id, class: className } = Astro.props
+const Heading = headingLevel === 2 ? "h2" : "h3"
+const html = file.code !== undefined ? await highlight(file.code, file.grammar) : undefined
+const codeId = `${file.anchor}-code`
+const headingId = `${file.anchor}-title`
+
+const IMAGE = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "ico", "bmp", "svg"])
+const AUDIO = new Set(["mp3", "wav", "ogg", "flac", "m4a"])
+const ARCHIVE = new Set(["zip", "gz", "tgz", "tar", "rar", "7z", "jar"])
+const kind = IMAGE.has(file.extension)
+  ? { Icon: FileImageIcon, noun: "Image" }
+  : AUDIO.has(file.extension)
+    ? { Icon: FileAudioIcon, noun: "Audio file" }
+    : ARCHIVE.has(file.extension)
+      ? { Icon: FileArchiveIcon, noun: "Archive" }
+      : { Icon: FileIcon, noun: "File" }
+const reason =
+  file.skipped === "too-large"
+    ? `It is ${formatBytes(file.bytes)}, too large to show inline.`
+    : file.skipped === "unreadable"
+      ? "It could not be read at build time."
+      : `${kind.noun === "File" ? "Binary files" : `${kind.noun}s`} are not shown inline (${formatBytes(file.bytes)}).`
+const action = cn(
+  buttonVariants({ variant: "ghost", size: "sm" }),
+  "text-muted-foreground hover:text-foreground"
+)
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class={cn("overflow-hidden rounded-xl border bg-card", className)}
+  data-file={file.path}
+>
+  <div class="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-muted/40 py-1.5 pr-1.5 pl-4">
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+      <FileTextIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Heading id={headingId} class="truncate font-mono text-[13px] font-medium" title={file.path}>
+        {label}
+      </Heading>
+      <span class="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:inline">
+        {html ? `${plural(file.lines, "line")} · ${formatBytes(file.bytes)}` : formatBytes(file.bytes)}
+      </span>
+    </div>
+    <div class="flex shrink-0 items-center gap-0.5">
+      {html && <CopyButton client:visible targetId={codeId} fileName={file.name} />}
+      {html && (
+        <a href={github.raw(file.path)} class={action}>
+          <FileTextIcon aria-hidden="true" />
+          <span class="sr-only lg:not-sr-only">Raw</span>
+          <span class="sr-only"> ({file.name})</span>
+        </a>
+      )}
+      <a href={github.blob(file.path)} class={action}>
+        <ExternalLinkIcon aria-hidden="true" />
+        <span class="sr-only lg:not-sr-only">View on GitHub</span>
+        <span class="sr-only"> ({file.name})</span>
+      </a>
+      {html && (
+        <a href={github.edit(file.path)} class={action}>
+          <PencilIcon aria-hidden="true" />
+          <span class="sr-only lg:not-sr-only">Edit on GitHub</span>
+          <span class="sr-only"> ({file.name})</span>
+        </a>
+      )}
+    </div>
+  </div>
+  {html ? (
+    <div id={codeId} class="code-scroll" set:html={html} />
+  ) : (
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <kind.Icon className="size-8 text-muted-foreground" aria-hidden="true" />
+      <div class="flex flex-col gap-1">
+        <p class="text-sm font-medium">{file.name} is not shown here</p>
+        <p class="text-sm text-muted-foreground">{reason}</p>
+      </div>
+      <a href={github.blob(file.path)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+        <ExternalLinkIcon aria-hidden="true" />
+        View on GitHub
+        <span class="sr-only"> ({file.name})</span>
+      </a>
+    </div>
+  )}
+</section>

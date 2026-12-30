@@ -1,0 +1,158 @@
+---
+import type { GetStaticPaths } from "astro"
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, HistoryIcon } from "lucide-react"
+
+import Breadcrumbs from "@/components/Breadcrumbs.astro"
+import CodeFile from "@/components/CodeFile.astro"
+import LanguageIcon from "@/components/LanguageIcon.astro"
+import ProjectFiles from "@/components/ProjectFiles.astro"
+import ProjectTabs from "@/components/ProjectTabs.astro"
+import { buttonVariants } from "@/components/ui/button"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { getContent, neighbours, type Entry } from "@/lib/content"
+import { formatBytes, formatDate, formatPeople, plural } from "@/lib/format"
+import { github } from "@/lib/repo"
+import { cn } from "@/lib/utils"
+
+export const getStaticPaths = (() =>
+  getContent().entries.map((entry) => ({
+    params: { lang: entry.language.slug, slug: entry.slug },
+    props: { entry },
+  }))) satisfies GetStaticPaths
+
+interface Props {
+  entry: Entry
+}
+
+/** Projects with this many files or fewer get tabs; larger ones get a file sidebar. */
+const MAX_TABS = 6
+
+const { entry } = Astro.props
+const { language, history } = entry
+const { previous, next } = neighbours(entry)
+
+const files = entry.kind === "snippet" ? [entry.file] : entry.files
+const lines = files.reduce((sum, file) => sum + file.lines, 0)
+const bytes = files.reduce((sum, file) => sum + file.bytes, 0)
+const people = history.authors.map((person) => person.name)
+
+const facts: { label: string; value: string; datetime?: string }[] = [
+  ...(entry.kind === "project" ? [{ label: "Files", value: String(entry.files.length) }] : []),
+  { label: "Lines", value: lines.toLocaleString("en-US") },
+  { label: "Size", value: formatBytes(bytes) },
+  ...(history.updated
+    ? [{ label: "Last updated", value: formatDate(history.updated), datetime: history.updated }]
+    : []),
+  ...(people.length > 0
+    ? [{ label: people.length === 1 ? "Contributor" : "Contributors", value: formatPeople(people, 4) }]
+    : []),
+]
+
+const kindLabel = entry.kind === "project" ? `${language.name} project` : `${language.name} snippet`
+const description =
+  entry.kind === "project"
+    ? `${entry.title}: a ${language.name} project with ${plural(entry.files.length, "file")} (${entry.path}) on CodesHub.`
+    : `${entry.title}: a ${plural(lines, "line")} ${language.name} snippet (${entry.path}) with syntax highlighting, on CodesHub.`
+---
+
+<BaseLayout
+  title={`${entry.title} · ${kindLabel}`}
+  description={description}
+  activeLanguage={language.slug}
+  ogType="article"
+>
+  <div
+    class={cn(
+      "mx-auto flex w-full flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8",
+      entry.kind === "project" && entry.files.length > MAX_TABS ? "max-w-7xl" : "max-w-5xl"
+    )}
+  >
+    <Breadcrumbs items={[{ label: language.name, href: `/${language.slug}/` }, { label: entry.title }]} />
+
+    <header class="flex flex-col gap-5">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex min-w-0 items-start gap-4">
+          <LanguageIcon language={language} size="lg" class="mt-0.5" />
+          <div class="flex min-w-0 flex-col gap-1.5">
+            <h1 class="text-2xl font-semibold tracking-tight break-words sm:text-3xl">{entry.title}</h1>
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span>{kindLabel}</span>
+              <span aria-hidden="true">·</span>
+              <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] break-all text-foreground">
+                {entry.path}
+                {entry.kind === "project" ? "/" : ""}
+              </code>
+            </p>
+          </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+          {entry.kind === "project" && (
+            <a href={github.tree(entry.path)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+              <ExternalLinkIcon aria-hidden="true" />
+              View folder on GitHub
+            </a>
+          )}
+          <a href={github.history(entry.path)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+            <HistoryIcon aria-hidden="true" />
+            History
+          </a>
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-2 overflow-hidden rounded-xl border text-sm sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+        {facts.map((fact) => (
+          <div
+            class={cn(
+              "-mt-px -ml-px flex flex-col gap-0.5 border-t border-l px-4 py-3",
+              fact.label.startsWith("Contributor") && "col-span-2 sm:col-span-1"
+            )}
+          >
+            <dt class="text-xs text-muted-foreground">{fact.label}</dt>
+            <dd class="font-medium tabular-nums">
+              {fact.datetime ? <time datetime={fact.datetime}>{fact.value}</time> : fact.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    {entry.kind === "snippet" ? (
+      <CodeFile file={entry.file} label={entry.file.name} id={entry.file.anchor} />
+    ) : entry.files.length > MAX_TABS ? (
+      <ProjectFiles project={entry} />
+    ) : (
+      <ProjectTabs project={entry} />
+    )}
+
+    {(previous || next) && (
+      <nav aria-label={`More ${language.name}`} class="grid gap-3 sm:grid-cols-2">
+        {previous ? (
+          <a
+            href={previous.url}
+            class="group flex flex-col gap-1 rounded-xl border p-4 transition-colors hover:bg-muted/40"
+          >
+            <span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+              Previous
+            </span>
+            <span class="truncate font-medium">{previous.title}</span>
+          </a>
+        ) : (
+          <span class="hidden sm:block" />
+        )}
+        {next && (
+          <a
+            href={next.url}
+            class="group flex flex-col items-end gap-1 rounded-xl border p-4 text-right transition-colors hover:bg-muted/40"
+          >
+            <span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              Next
+              <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+            </span>
+            <span class="max-w-full truncate font-medium">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </div>
+</BaseLayout>

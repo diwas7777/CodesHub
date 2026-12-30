@@ -1,0 +1,31 @@
+---
+import { readableForeground, type Language } from "@/languages"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  language: Language
+  /** `dot` is a small colour swatch without the label. */
+  size?: "dot" | "sm" | "md" | "lg"
+  class?: string
+}
+
+const { language, size = "md", class: className } = Astro.props
+const sizes = {
+  dot: "size-3 rounded-[3px]",
+  sm: "size-5 rounded-[5px] text-[8px]",
+  md: "size-9 rounded-md text-[11px]",
+  lg: "size-12 rounded-lg text-sm",
+}
+---
+
+<span
+  aria-hidden="true"
+  class={cn(
+    "inline-flex shrink-0 items-center justify-center font-mono leading-none font-semibold tracking-tight shadow-xs ring-1 ring-black/10 ring-inset select-none dark:ring-white/15",
+    sizes[size],
+    className
+  )}
+  style={{ backgroundColor: language.color, color: readableForeground(language.color) }}
+>
+  {size === "dot" ? null : language.label}
+</span>

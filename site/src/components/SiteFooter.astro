@@ -1,0 +1,31 @@
+---
+import Logo from "@/components/Logo.astro"
+import { REPO, github } from "@/lib/repo"
+
+const links = [
+  { label: "GitHub", href: REPO.url },
+  { label: "Contributing", href: github.contributing },
+  { label: "Good first issues", href: github.goodFirstIssues },
+  { label: "License (GPL-2.0)", href: github.license },
+]
+---
+
+<footer class="border-t">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+    <p class="flex items-center gap-2">
+      <Logo class="size-5" />
+      <span>Built by the CodesHub community. Every snippet comes from a pull request.</span>
+    </p>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        {links.map((link) => (
+          <li>
+            <a href={link.href} class="rounded-sm underline-offset-4 hover:text-foreground hover:underline">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>

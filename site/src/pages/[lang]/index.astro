@@ -1,0 +1,78 @@
+---
+import type { GetStaticPaths } from "astro"
+import { ExternalLinkIcon, FilePlusIcon } from "lucide-react"
+
+import Breadcrumbs from "@/components/Breadcrumbs.astro"
+import LanguageFilter, { type FilterItem } from "@/components/islands/LanguageFilter"
+import LanguageIcon from "@/components/LanguageIcon.astro"
+import { buttonVariants } from "@/components/ui/button"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { getContent, type LanguageGroup } from "@/lib/content"
+import { formatDate, plural } from "@/lib/format"
+import { github } from "@/lib/repo"
+
+export const getStaticPaths = (() =>
+  getContent().groups.map((group) => ({
+    params: { lang: group.language.slug },
+    props: { group },
+  }))) satisfies GetStaticPaths
+
+interface Props {
+  group: LanguageGroup
+}
+
+const { group } = Astro.props
+const { language, entries, snippetCount, projectCount } = group
+
+const items: FilterItem[] = entries.map((entry) => ({
+  title: entry.title,
+  path: entry.path,
+  url: entry.url,
+  kind: entry.kind,
+  detail:
+    entry.kind === "project"
+      ? plural(entry.files.length, "file")
+      : entry.file.skipped
+        ? "binary"
+        : plural(entry.file.lines, "line"),
+  updated: entry.history.updated ? formatDate(entry.history.updated) : undefined,
+  updatedIso: entry.history.updated,
+}))
+
+const summary = [
+  plural(snippetCount, "snippet"),
+  projectCount > 0 ? plural(projectCount, "project") : undefined,
+]
+  .filter(Boolean)
+  .join(" and ")
+---
+
+<BaseLayout
+  title={`${language.name} snippets`}
+  description={`Browse ${summary} written in ${language.name} on CodesHub, with syntax-highlighted source and links to GitHub.`}
+  activeLanguage={language.slug}
+>
+  <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <Breadcrumbs items={[{ label: language.name }]} />
+    <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex items-center gap-4">
+        <LanguageIcon language={language} size="lg" />
+        <div class="flex flex-col gap-1">
+          <h1 class="text-3xl font-semibold tracking-tight">{language.name}</h1>
+          <p class="text-muted-foreground">{summary}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href={github.newFile(language.folder)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+          <FilePlusIcon aria-hidden="true" />
+          Add a snippet
+        </a>
+        <a href={github.tree(language.folder)} class={buttonVariants({ variant: "outline", size: "sm" })}>
+          <ExternalLinkIcon aria-hidden="true" />
+          View folder on GitHub
+        </a>
+      </div>
+    </header>
+    <LanguageFilter client:idle languageName={language.name} items={items} />
+  </div>
+</BaseLayout>

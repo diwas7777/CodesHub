@@ -1,0 +1,95 @@
+---
+import "@/styles/global.css"
+
+import CommandMenu from "@/components/islands/CommandMenu"
+import SiteFooter from "@/components/SiteFooter.astro"
+import SiteHeader from "@/components/SiteHeader.astro"
+import { SITE } from "@/lib/site"
+
+interface Props {
+  /** Page title without the site name. Omit on the home page. */
+  title?: string
+  description?: string
+  /** Slug of the language the page belongs to, for the active nav item. */
+  activeLanguage?: string
+  ogType?: "website" | "article"
+  noindex?: boolean
+}
+
+const {
+  title,
+  description = SITE.description,
+  activeLanguage,
+  ogType = "website",
+  noindex = false,
+} = Astro.props
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Code snippets for learners`
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Apply the saved theme before first paint so there is no flash. -->
+    <script is:inline>
+      ;(() => {
+        const root = document.documentElement
+        const media = window.matchMedia("(prefers-color-scheme: dark)")
+        const read = () => {
+          try {
+            return localStorage.getItem("theme") || "system"
+          } catch {
+            return "system"
+          }
+        }
+        const apply = () => {
+          const preference = read()
+          const dark = preference === "dark" || (preference === "system" && media.matches)
+          root.classList.toggle("dark", dark)
+          root.style.colorScheme = dark ? "dark" : "light"
+        }
+        apply()
+        media.addEventListener("change", apply)
+        window.addEventListener("storage", (event) => event.key === "theme" && apply())
+      })()
+    </script>
+  </head>
+  <body class="min-h-svh">
+    <a
+      href="#main"
+      class="sr-only z-100 rounded-md bg-background px-4 py-2 text-sm font-medium shadow-md ring-1 ring-border focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    <div class="relative flex min-h-svh flex-col">
+      <SiteHeader activeLanguage={activeLanguage} />
+      <main id="main" tabindex="-1" class="flex-1 outline-none">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
+    <CommandMenu client:idle />
+  </body>
+</html>
