@@ -1,0 +1,87 @@
+[
+  {
+    "slug": "basics",
+    "name": "Basics",
+    "description": "Hello world, input and output, variables, loops, conditionals and simple arithmetic programs such as addition, area, even or odd and temperature conversion."
+  },
+  {
+    "slug": "patterns",
+    "name": "Patterns",
+    "description": "Star, pyramid, number and character patterns, plus turtle drawings."
+  },
+  {
+    "slug": "math",
+    "name": "Math",
+    "description": "Number theory and other maths programs: factorial, Fibonacci, primes, Armstrong numbers, GCD, number palindromes, base conversion, fast exponentiation, the Chinese remainder theorem and FFT."
+  },
+  {
+    "slug": "strings",
+    "name": "Strings",
+    "description": "String manipulation: palindromes, anagrams, pangrams, word counts and reversing text."
+  },
+  {
+    "slug": "sorting",
+    "name": "Sorting",
+    "description": "Sorting algorithms such as bubble, merge, quick, heap, counting and radix sort."
+  },
+  {
+    "slug": "searching",
+    "name": "Searching",
+    "description": "Searching algorithms such as linear search, binary search and first or last occurrence."
+  },
+  {
+    "slug": "data-structures",
+    "name": "Data structures",
+    "description": "Arrays, linked lists, stacks, queues, trees, heaps, hash maps and hash sets."
+  },
+  {
+    "slug": "graphs",
+    "name": "Graphs",
+    "description": "Graph algorithms: BFS and DFS, shortest paths, minimum spanning trees and the travelling salesman problem."
+  },
+  {
+    "slug": "dynamic-programming",
+    "name": "Dynamic programming",
+    "description": "Problems solved by reusing the answers to smaller subproblems, such as knapsack, longest common subsequence and matrix chain multiplication."
+  },
+  {
+    "slug": "backtracking",
+    "name": "Recursion and backtracking",
+    "description": "Sudoku, N-Queens, Tower of Hanoi, permutations, generating parentheses and the knight's tour."
+  },
+  {
+    "slug": "problems",
+    "name": "Coding problems",
+    "description": "Solutions to LeetCode, GeeksforGeeks and interview problems that don't fit another topic."
+  },
+  {
+    "slug": "oop",
+    "name": "Object-oriented programming",
+    "description": "Classes, objects, constructors, inheritance, interfaces and polymorphism."
+  },
+  {
+    "slug": "cryptography",
+    "name": "Cryptography",
+    "description": "Ciphers, encryption and hashing."
+  },
+  {
+    "slug": "networking",
+    "name": "Networking and systems",
+    "description": "Error detection with CRC, checksums, Hamming codes and VRC, CPU scheduling, sockets, email and system checks."
+  },
+  {
+    "slug": "security",
+    "name": "Security tools",
+    "description": "Scanners, password crackers and spoofers. Run them only against systems you own or have written permission to test."
+  },
+  {
+    "slug": "games",
+    "name": "Games",
+    "description": "Games of any size, such as guessing games in the terminal and browser games with graphics and sound."
+  },
+  {
+    "slug": "apps",
+    "name": "Apps and utilities",
+    "description": "Command-line, desktop and web apps and tools: to-do lists, password tools, calculators, shopping lists, APIs, AI agents and web pages."
+  }
+]
