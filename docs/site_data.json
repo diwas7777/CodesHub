@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 14:55:47",
+  "last_updated": "2026-12-30 14:59:02",
   "languages": [
     {
       "name": "C",
@@ -75,6 +75,12 @@
           "name": "bubble-sort.c",
           "size": 694,
           "lines": 37,
+          "last_modified": "2026-12-30"
+        },
+        {
+          "name": "calculator.c",
+          "size": 1760,
+          "lines": 60,
           "last_modified": "2026-12-30"
         },
         {
@@ -170,6 +176,7 @@
         "amstrong.c",
         "area of circle.c",
         "bubble-sort.c",
+        "calculator.c",
         "even and odd.c",
         "factorial.c",
         "fastFoodCLI.c",
@@ -185,8 +192,8 @@
         "starpattern.c",
         "traingle"
       ],
-      "total_size": 41582,
-      "total_lines": 1736
+      "total_size": 43342,
+      "total_lines": 1796
     },
     {
       "name": "Cpp",
@@ -427,6 +434,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "dijkstra_shortest_path.cpp",
+          "size": 3103,
+          "lines": 99,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "double_hashing.cpp",
           "size": 3925,
           "lines": 175,
@@ -613,6 +626,7 @@
         "count_nodes_in_circular_linkedlist.cpp",
         "count_word.cpp",
         "dictOrder.cpp",
+        "dijkstra_shortest_path.cpp",
         "double_hashing.cpp",
         "expertsystem.cpp",
         "expression_tree.cpp",
@@ -637,8 +651,8 @@
         "top_view_of_a_binary_tree.cpp",
         "trapRainWater.cpp"
       ],
-      "total_size": 90799,
-      "total_lines": 4307
+      "total_size": 93902,
+      "total_lines": 4406
     },
     {
       "name": "Csharp",
@@ -2049,6 +2063,21 @@
   ],
   "commits": [
     {
+      "author": "Harshit Kumar Pandey",
+      "message": "Implement Dijkstra's algorithm for shortest paths (#367)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "danielbrum-py",
+      "message": "a simple and coll calculator in C (#394)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Dharmin Rajkotiya",
       "message": "Add Selection Sort implementation (#383)",
       "date": "2026-12-30"
@@ -2057,26 +2086,11 @@
       "author": "github-actions[bot]",
       "message": "docs: Update site_data.json [skip ci]",
       "date": "2026-12-30"
-    },
-    {
-      "author": "Baghas Rizaluddin",
-      "message": "add is_palindrome problem code (#388)",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "JohnP",
-      "message": "Simple CLI Shopping List app in 4 langs(c,cpp,py,java) (#384)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 273,
-    "total_lines": 14062
+    "total_files": 275,
+    "total_lines": 14221
   }
 }
