@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 
 
-# Load environment variables (make sure you set GOOGLE_API_KEY in .env)
+# Load environment variables: copy .env.example to .env and set GEMINI_API_KEY
 load_dotenv()
 client = genai.Client()
 
