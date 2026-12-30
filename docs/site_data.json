@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30 15:35:29",
+  "last_updated": "2026-12-30 15:36:28",
   "languages": [
     {
       "name": "C",
@@ -1425,6 +1425,12 @@
           "last_modified": "2026-12-30"
         },
         {
+          "name": "Simple_Password_Manager.py",
+          "size": 2885,
+          "lines": 88,
+          "last_modified": "2026-12-30"
+        },
+        {
           "name": "SnakeGame.py",
           "size": 1678,
           "lines": 90,
@@ -1915,6 +1921,7 @@
         "Rock_Paper_Scissors.py",
         "SelectionSort.py",
         "ShoppingList.py",
+        "Simple_Password_Manager.py",
         "SnakeGame.py",
         "Stack_LiskedList.py",
         "String_Palindrome.py",
@@ -1989,8 +1996,8 @@
         "validation_password_creation_solution.py",
         "wifi scanner.py"
       ],
-      "total_size": 137463,
-      "total_lines": 4585
+      "total_size": 140348,
+      "total_lines": 4673
     },
     {
       "name": "Rust",
@@ -2105,6 +2112,16 @@
   ],
   "commits": [
     {
+      "author": "Kirti Pratihar",
+      "message": "Create Simple_Password_Manager (#355)",
+      "date": "2026-12-30"
+    },
+    {
+      "author": "github-actions[bot]",
+      "message": "docs: Update site_data.json [skip ci]",
+      "date": "2026-12-30"
+    },
+    {
       "author": "Khizer Ahmed",
       "message": "add flash card app (#368)",
       "date": "2026-12-30"
@@ -2118,21 +2135,11 @@
       "author": "Muhammad Khuzaima",
       "message": "\ud83c\udf31 Growth Mindset Goal Tracker (#360)",
       "date": "2026-12-30"
-    },
-    {
-      "author": "github-actions[bot]",
-      "message": "docs: Update site_data.json [skip ci]",
-      "date": "2026-12-30"
-    },
-    {
-      "author": "Vaibhav Ramachandra Kottari",
-      "message": "Adding agentic ai module (#361)",
-      "date": "2026-12-30"
     }
   ],
   "stats": {
     "total_languages": 15,
-    "total_files": 281,
-    "total_lines": 14691
+    "total_files": 282,
+    "total_lines": 14779
   }
 }
