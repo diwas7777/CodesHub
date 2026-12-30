@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for the idea! If you'd like to write it yourself, tick the box at the bottom and **wait until a maintainer assigns the issue to you** before opening a pull request. That way two people don't write the same snippet.
 
-        Please search [open issues](https://github.com/diwas7777/CodesHub/issues) and the language folder first to make sure it doesn't exist yet.
+        Please search [open issues](https://github.com/diwas7777/CodesHub/issues) and the [website](https://codeshub.diwas.info.np) first to make sure it doesn't exist yet.
   - type: dropdown
     id: language
     attributes:
@@ -30,9 +30,9 @@ body:
     validations:
       required: true
   - type: input
-    id: topic
+    id: summary
     attributes:
-      label: Topic
+      label: What it does
       description: What the snippet does, in a few words.
       placeholder: Binary search on a sorted array
     validations:
@@ -41,7 +41,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: What should the snippet show, and why is it useful for learners? Include the file name you'd use, such as `Python/binary_search.py`.
+      description: What should the snippet show, and why is it useful for learners? Include the path you'd use, with its topic folder, such as `Python/searching/binary_search.py`. The topics are listed in CONTRIBUTING.md.
     validations:
       required: true
   - type: checkboxes
