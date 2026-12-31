@@ -1,4 +1,3 @@
-<script>
 
 	// JavaScript program to Merge Two
 	// Balanced Binary Search Trees
@@ -165,4 +164,3 @@
 	);
 	tree.inorder();
 	
-</script>
